@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.aws-sam/
+samconfig.toml
+.env
+experiments/results/*.json
+experiments/results/*/
+!experiments/results/.gitkeep
+
+.venv/
+
+.venv/

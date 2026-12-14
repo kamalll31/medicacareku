@@ -1,0 +1,552 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: "Medicacareku - backend antrean klinik serverless (tahap 2-4: HTTP API + WebSocket)"
+
+Parameters:
+  StageName:
+    Type: String
+    Default: dev
+  LambdaMemory:
+    Type: Number
+    Default: 512
+    AllowedValues: [128, 256, 512, 1024]
+    Description: Variabel eksperimen RQ2
+  LambdaArchitecture:
+    Type: String
+    Default: x86_64
+    AllowedValues: [x86_64, arm64]
+    Description: Variabel eksperimen RQ2
+  LogRetentionDays:
+    Type: Number
+    Default: 14
+  AllowedOrigin:
+    Type: String
+    Default: "*"
+    Description: Batasi ke origin aplikasi web saat evaluasi
+  TicketKeyParameterName:
+    Type: String
+    Default: /medicacareku/dev/ticket-hmac-key
+    Description: Nama SSM SecureString (dibuat manual, lihat README)
+  ApiThrottleRate:
+    Type: Number
+    Default: 500
+    Description: Batas request per detik per route (stage default)
+  ApiThrottleBurst:
+    Type: Number
+    Default: 1000
+  AvgServiceMinutes:
+    Type: Number
+    Default: 10
+  EnableWsAccessLog:
+    Type: String
+    Default: "false"
+    AllowedValues: ["false", "true"]
+    Description: Access log WebSocket. Butuh IAM role CloudWatch di pengaturan akun API Gateway; biarkan false bila belum diset.
+  TicketRetentionDays:
+    Type: Number
+    Default: 90
+    Description: Retensi data pribadi tiket (nilai sementara; keputusan terbuka di Lampiran A)
+
+Conditions:
+  WsAccessLogOn: !Equals [!Ref EnableWsAccessLog, "true"]
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [!Ref LambdaArchitecture]
+    MemorySize: !Ref LambdaMemory
+    Timeout: 10
+    CodeUri: ../backend/src/
+    Tags:
+      Project: medicacareku
+    Environment:
+      Variables:
+        TABLE_DOCTORS: !Ref DoctorsTable
+        TABLE_SCHEDULES: !Ref SchedulesTable
+        TABLE_QUEUES: !Ref QueuesTable
+        TABLE_CONTROL: !Ref QueueControlTable
+        TABLE_CONNECTIONS: !Ref ConnectionsTable
+        TICKET_KEY_PARAM: !Ref TicketKeyParameterName
+        AVG_SERVICE_MINUTES: !Ref AvgServiceMinutes
+        TICKET_RETENTION_DAYS: !Ref TicketRetentionDays
+
+Resources:
+  # ---------------------------------------------------------------- Cognito (admin)
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: !Sub "${AWS::StackName}-admins"
+      UsernameAttributes: [email]
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: true
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 10
+          RequireLowercase: true
+          RequireUppercase: true
+          RequireNumbers: true
+          RequireSymbols: false
+      UserPoolTags:
+        Project: medicacareku
+
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref UserPool
+      GenerateSecret: false
+      PreventUserExistenceErrors: ENABLED
+      ExplicitAuthFlows: [ALLOW_USER_PASSWORD_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
+      AccessTokenValidity: 60
+      IdTokenValidity: 60
+      RefreshTokenValidity: 7
+      TokenValidityUnits:
+        AccessToken: minutes
+        IdToken: minutes
+        RefreshToken: days
+
+  AdminGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      UserPoolId: !Ref UserPool
+      GroupName: admin
+
+  # ---------------------------------------------------------------- DynamoDB
+  DoctorsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: doctorId, AttributeType: S}
+        - {AttributeName: serviceCategory, AttributeType: S}
+        - {AttributeName: name, AttributeType: S}
+      KeySchema:
+        - {AttributeName: doctorId, KeyType: HASH}
+      GlobalSecondaryIndexes:
+        - IndexName: category-index
+          KeySchema:
+            - {AttributeName: serviceCategory, KeyType: HASH}
+            - {AttributeName: name, KeyType: RANGE}
+          Projection: {ProjectionType: ALL}
+      Tags: [{Key: Project, Value: medicacareku}]
+
+  SchedulesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: scheduleId, AttributeType: S}
+        - {AttributeName: serviceDate, AttributeType: S}
+        - {AttributeName: doctorId, AttributeType: S}
+      KeySchema:
+        - {AttributeName: scheduleId, KeyType: HASH}
+      GlobalSecondaryIndexes:
+        - IndexName: date-index
+          KeySchema:
+            - {AttributeName: serviceDate, KeyType: HASH}
+            - {AttributeName: doctorId, KeyType: RANGE}
+          Projection: {ProjectionType: ALL}
+        - IndexName: doctor-index
+          KeySchema:
+            - {AttributeName: doctorId, KeyType: HASH}
+            - {AttributeName: serviceDate, KeyType: RANGE}
+          Projection: {ProjectionType: ALL}
+      Tags: [{Key: Project, Value: medicacareku}]
+
+  QueuesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: queueId, AttributeType: S}
+        - {AttributeName: scheduleStatus, AttributeType: S}
+        - {AttributeName: queueNumber, AttributeType: N}
+        - {AttributeName: queueDate, AttributeType: S}
+        - {AttributeName: statusNumber, AttributeType: S}
+      KeySchema:
+        - {AttributeName: queueId, KeyType: HASH}
+      GlobalSecondaryIndexes:
+        - IndexName: schedule-status-index
+          KeySchema:
+            - {AttributeName: scheduleStatus, KeyType: HASH}
+            - {AttributeName: queueNumber, KeyType: RANGE}
+          Projection: {ProjectionType: ALL}
+        - IndexName: date-status-index
+          KeySchema:
+            - {AttributeName: queueDate, KeyType: HASH}
+            - {AttributeName: statusNumber, KeyType: RANGE}
+          Projection: {ProjectionType: ALL}
+      StreamSpecification:
+        StreamViewType: NEW_AND_OLD_IMAGES
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+      Tags: [{Key: Project, Value: medicacareku}]
+
+  QueueControlTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: pk, AttributeType: S}
+      KeySchema:
+        - {AttributeName: pk, KeyType: HASH}
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+      Tags: [{Key: Project, Value: medicacareku}]
+
+  # ---------------------------------------------------------------- HTTP API
+  ApiAccessLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/apigateway/${AWS::StackName}-http"
+      RetentionInDays: !Ref LogRetentionDays
+
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: !Ref StageName
+      CorsConfiguration:
+        AllowOrigins: [!Ref AllowedOrigin]
+        AllowMethods: [GET, POST, PATCH, DELETE, OPTIONS]
+        AllowHeaders: [content-type, authorization, x-ticket-token, idempotency-key]
+        MaxAge: 600
+      DefaultRouteSettings:
+        ThrottlingRateLimit: !Ref ApiThrottleRate
+        ThrottlingBurstLimit: !Ref ApiThrottleBurst
+      AccessLogSettings:
+        DestinationArn: !GetAtt ApiAccessLogs.Arn
+        Format: '{"requestId":"$context.requestId","routeKey":"$context.routeKey","status":"$context.status","latency":"$context.responseLatency","integrationLatency":"$context.integrationLatency","integrationStatus":"$context.integrationStatus","error":"$context.error.message"}'
+      Auth:
+        Authorizers:
+          CognitoJwt:
+            IdentitySource: $request.header.Authorization
+            JwtConfiguration:
+              issuer: !Sub "https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}"
+              audience: [!Ref UserPoolClient]
+
+  # ---------------------------------------------------------------- Lambda
+  PublicCatalogLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${AWS::StackName}-public-catalog"
+      RetentionInDays: !Ref LogRetentionDays
+
+  PublicCatalogFn:
+    Type: AWS::Serverless::Function
+    DependsOn: PublicCatalogLogs
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-public-catalog"
+      Handler: handlers.public_catalog.handler
+      Timeout: 5
+      Policies:
+        - DynamoDBReadPolicy: {TableName: !Ref DoctorsTable}
+        - DynamoDBReadPolicy: {TableName: !Ref SchedulesTable}
+        - DynamoDBReadPolicy: {TableName: !Ref QueuesTable}
+        - DynamoDBReadPolicy: {TableName: !Ref QueueControlTable}
+      Events:
+        Health: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: /health, Method: GET}}
+        Doctors: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: /doctors, Method: GET}}
+        Doctor: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: "/doctors/{doctorId}", Method: GET}}
+        Schedules: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: /schedules, Method: GET}}
+        Progress: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: "/schedules/{scheduleId}/progress", Method: GET}}
+
+  QueuesLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${AWS::StackName}-queues"
+      RetentionInDays: !Ref LogRetentionDays
+
+  QueuesFn:
+    Type: AWS::Serverless::Function
+    DependsOn: QueuesLogs
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-queues"
+      Handler: handlers.queues.handler
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref QueuesTable}
+        - DynamoDBCrudPolicy: {TableName: !Ref QueueControlTable}
+        - DynamoDBReadPolicy: {TableName: !Ref SchedulesTable}
+        - Statement:
+            - Effect: Allow
+              Action: ssm:GetParameter
+              Resource: !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${TicketKeyParameterName}"
+      Events:
+        Create: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: /queues, Method: POST}}
+        Get: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: "/queues/{queueId}", Method: GET}}
+        Cancel: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: "/queues/{queueId}/cancel", Method: POST}}
+
+  AdminQueuesLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${AWS::StackName}-admin-queues"
+      RetentionInDays: !Ref LogRetentionDays
+
+  AdminQueuesFn:
+    Type: AWS::Serverless::Function
+    DependsOn: AdminQueuesLogs
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-admin-queues"
+      Handler: handlers.admin_queues.handler
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref QueuesTable}
+        - DynamoDBCrudPolicy: {TableName: !Ref QueueControlTable}
+        - DynamoDBReadPolicy: {TableName: !Ref SchedulesTable}
+        - Statement:
+            - Effect: Allow
+              Action: ssm:GetParameter
+              Resource: !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${TicketKeyParameterName}"
+      Events:
+        List: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: /admin/queues, Method: GET, Auth: {Authorizer: CognitoJwt}}}
+        WalkIn: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: /admin/queues/walk-in, Method: POST, Auth: {Authorizer: CognitoJwt}}}
+        CheckIn: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: "/admin/queues/{queueId}/check-in", Method: POST, Auth: {Authorizer: CognitoJwt}}}
+        Call: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: "/admin/queues/{queueId}/call", Method: POST, Auth: {Authorizer: CognitoJwt}}}
+        Start: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: "/admin/queues/{queueId}/start", Method: POST, Auth: {Authorizer: CognitoJwt}}}
+        Skip: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: "/admin/queues/{queueId}/skip", Method: POST, Auth: {Authorizer: CognitoJwt}}}
+        Complete: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: "/admin/queues/{queueId}/complete", Method: POST, Auth: {Authorizer: CognitoJwt}}}
+        Cancel: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: "/admin/queues/{queueId}/cancel", Method: POST, Auth: {Authorizer: CognitoJwt}}}
+        CallNext: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: "/admin/schedules/{scheduleId}/call-next", Method: POST, Auth: {Authorizer: CognitoJwt}}}
+
+  AdminMasterLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${AWS::StackName}-admin-master"
+      RetentionInDays: !Ref LogRetentionDays
+
+  AdminMasterFn:
+    Type: AWS::Serverless::Function
+    DependsOn: AdminMasterLogs
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-admin-master"
+      Handler: handlers.admin_master.handler
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref DoctorsTable}
+        - DynamoDBCrudPolicy: {TableName: !Ref SchedulesTable}
+        - DynamoDBReadPolicy: {TableName: !Ref QueueControlTable}
+      Events:
+        CreateDoctor: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: /admin/doctors, Method: POST, Auth: {Authorizer: CognitoJwt}}}
+        UpdateDoctor: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: "/admin/doctors/{doctorId}", Method: PATCH, Auth: {Authorizer: CognitoJwt}}}
+        DeleteDoctor: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: "/admin/doctors/{doctorId}", Method: DELETE, Auth: {Authorizer: CognitoJwt}}}
+        CreateSchedule: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: /admin/schedules, Method: POST, Auth: {Authorizer: CognitoJwt}}}
+        UpdateSchedule: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: "/admin/schedules/{scheduleId}", Method: PATCH, Auth: {Authorizer: CognitoJwt}}}
+
+  DashboardLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${AWS::StackName}-dashboard"
+      RetentionInDays: !Ref LogRetentionDays
+
+  DashboardFn:
+    Type: AWS::Serverless::Function
+    DependsOn: DashboardLogs
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-dashboard"
+      Handler: handlers.dashboard.handler
+      Policies:
+        - DynamoDBReadPolicy: {TableName: !Ref QueuesTable}
+        - DynamoDBReadPolicy: {TableName: !Ref DoctorsTable}
+        - DynamoDBReadPolicy: {TableName: !Ref SchedulesTable}
+      Events:
+        Summary: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: /admin/dashboard, Method: GET, Auth: {Authorizer: CognitoJwt}}}
+
+  ConnectionsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: connectionId, AttributeType: S}
+        - {AttributeName: scheduleId, AttributeType: S}
+      KeySchema:
+        - {AttributeName: connectionId, KeyType: HASH}
+      GlobalSecondaryIndexes:
+        - IndexName: schedule-index
+          KeySchema:
+            - {AttributeName: scheduleId, KeyType: HASH}
+            - {AttributeName: connectionId, KeyType: RANGE}
+          Projection: {ProjectionType: ALL}
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+      Tags: [{Key: Project, Value: medicacareku}]
+
+  # ---------------------------------------------------------------- WebSocket API
+  WsApi:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: !Sub "${AWS::StackName}-ws"
+      ProtocolType: WEBSOCKET
+      RouteSelectionExpression: "$request.body.action"
+      Tags: {Project: medicacareku}
+
+  WsAuthorizer:
+    Type: AWS::ApiGatewayV2::Authorizer
+    Properties:
+      ApiId: !Ref WsApi
+      AuthorizerType: REQUEST
+      Name: ticket-or-jwt
+      AuthorizerUri: !Sub "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${WsAuthorizerFn.Arn}/invocations"
+
+  WsConnectionIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref WsApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !Sub "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${WsConnectionFn.Arn}/invocations"
+
+  WsConnectRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref WsApi
+      RouteKey: "$connect"
+      AuthorizationType: CUSTOM
+      AuthorizerId: !Ref WsAuthorizer
+      Target: !Sub "integrations/${WsConnectionIntegration}"
+
+  WsDisconnectRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref WsApi
+      RouteKey: "$disconnect"
+      AuthorizationType: NONE
+      Target: !Sub "integrations/${WsConnectionIntegration}"
+
+  WsDefaultRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref WsApi
+      RouteKey: "$default"
+      AuthorizationType: NONE
+      Target: !Sub "integrations/${WsConnectionIntegration}"
+
+  WsDeployment:
+    Type: AWS::ApiGatewayV2::Deployment
+    DependsOn: [WsConnectRoute, WsDisconnectRoute, WsDefaultRoute]
+    Properties:
+      ApiId: !Ref WsApi
+
+  WsAccessLogs:
+    Type: AWS::Logs::LogGroup
+    Condition: WsAccessLogOn
+    Properties:
+      LogGroupName: !Sub "/aws/apigateway/${AWS::StackName}-ws"
+      RetentionInDays: !Ref LogRetentionDays
+
+  WsStage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref WsApi
+      StageName: !Ref StageName
+      DeploymentId: !Ref WsDeployment
+      DefaultRouteSettings:
+        ThrottlingRateLimit: !Ref ApiThrottleRate
+        ThrottlingBurstLimit: !Ref ApiThrottleBurst
+      AccessLogSettings: !If
+        - WsAccessLogOn
+        - DestinationArn: !GetAtt WsAccessLogs.Arn
+          Format: '{"requestId":"$context.requestId","routeKey":"$context.routeKey","status":"$context.status","connectionId":"$context.connectionId","error":"$context.error.message"}'
+        - !Ref AWS::NoValue
+      Tags: {Project: medicacareku}
+
+  WsAuthorizerLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${AWS::StackName}-ws-authorizer"
+      RetentionInDays: !Ref LogRetentionDays
+
+  WsAuthorizerFn:
+    Type: AWS::Serverless::Function
+    DependsOn: WsAuthorizerLogs
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-ws-authorizer"
+      Handler: handlers.ws_authorizer.handler
+      Timeout: 5
+      Environment:
+        Variables:
+          COGNITO_ISSUER: !Sub "https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}"
+          COGNITO_CLIENT_ID: !Ref UserPoolClient
+      Policies:
+        - DynamoDBReadPolicy: {TableName: !Ref QueuesTable}
+        - Statement:
+            - Effect: Allow
+              Action: ssm:GetParameter
+              Resource: !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${TicketKeyParameterName}"
+
+  WsAuthorizerPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref WsAuthorizerFn
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${WsApi}/authorizers/*"
+
+  WsConnectionLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${AWS::StackName}-ws-connection"
+      RetentionInDays: !Ref LogRetentionDays
+
+  WsConnectionFn:
+    Type: AWS::Serverless::Function
+    DependsOn: WsConnectionLogs
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-ws-connection"
+      Handler: handlers.ws_connection.handler
+      Timeout: 5
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref ConnectionsTable}
+
+  WsConnectionPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref WsConnectionFn
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${WsApi}/*"
+
+  BroadcasterLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${AWS::StackName}-broadcaster"
+      RetentionInDays: !Ref LogRetentionDays
+
+  BroadcasterFn:
+    Type: AWS::Serverless::Function
+    DependsOn: BroadcasterLogs
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-broadcaster"
+      Handler: handlers.stream_broadcaster.handler
+      Timeout: 30
+      Environment:
+        Variables:
+          WS_ENDPOINT: !Sub "https://${WsApi}.execute-api.${AWS::Region}.amazonaws.com/${StageName}"
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref ConnectionsTable}
+        - DynamoDBReadPolicy: {TableName: !Ref QueuesTable}
+        - DynamoDBReadPolicy: {TableName: !Ref SchedulesTable}
+        - DynamoDBReadPolicy: {TableName: !Ref QueueControlTable}
+        - Statement:
+            - Effect: Allow
+              Action: execute-api:ManageConnections
+              Resource: !Sub "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${WsApi}/${StageName}/POST/@connections/*"
+      Events:
+        QueuesStream:
+          Type: DynamoDB
+          Properties:
+            Stream: !GetAtt QueuesTable.StreamArn
+            StartingPosition: LATEST
+            BatchSize: 25
+            MaximumBatchingWindowInSeconds: 0   # tanpa jendela tunggu: panggil secepat record tersedia
+            MaximumRetryAttempts: 2
+            BisectBatchOnFunctionError: true
+
+Outputs:
+  ApiUrl:
+    Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com/${StageName}"
+  UserPoolId:
+    Value: !Ref UserPool
+  UserPoolClientId:
+    Value: !Ref UserPoolClient
+  QueuesTableName:
+    Value: !Ref QueuesTable
+  WebSocketUrl:
+    Value: !Sub "wss://${WsApi}.execute-api.${AWS::Region}.amazonaws.com/${StageName}"

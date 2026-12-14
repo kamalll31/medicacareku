@@ -1,0 +1,2 @@
+# Tidak ada dependensi yang perlu dibundel: boto3 sudah disediakan runtime Lambda.
+# Sengaja tanpa Pydantic/Powertools agar paket kecil dan cold start mudah diukur (lihat README).
