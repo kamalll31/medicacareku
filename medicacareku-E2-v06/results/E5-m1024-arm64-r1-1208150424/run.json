@@ -1,0 +1,10 @@
+{
+  "run_id": "E5-m1024-arm64-r1-1208150424",
+  "experiment": "E5",
+  "label": "m1024-arm64",
+  "stack": "medicacareku-dev",
+  "region": "ap-southeast-2",
+  "rep": 1,
+  "started_epoch": 1796717064,
+  "ended_epoch": 1796718055
+}

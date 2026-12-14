@@ -1,0 +1,10 @@
+{
+  "run_id": "E5-m512-x86_64-r1-1208124851",
+  "experiment": "E5",
+  "label": "m512-x86_64",
+  "stack": "medicacareku-dev",
+  "region": "ap-southeast-2",
+  "rep": 1,
+  "started_epoch": 1796708931,
+  "ended_epoch": 1796709872
+}

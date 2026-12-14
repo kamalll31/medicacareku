@@ -1,0 +1,1540 @@
+{
+  "run_id": "E5-m512-x86_64-r1-1208124851",
+  "label": "m512-x86_64",
+  "stack": "medicacareku-dev",
+  "region": "ap-southeast-2",
+  "functions": {
+    "public-catalog": {
+      "function": "medicacareku-dev-public-catalog",
+      "samples": 30,
+      "skipped": 0,
+      "init_ms": {
+        "n": 30,
+        "mean": 114.9,
+        "min": 96.2,
+        "p50": 117.5,
+        "p90": 124.8,
+        "p95": 128.3,
+        "p99": 130.7,
+        "max": 130.7
+      },
+      "duration_ms_cold": {
+        "n": 30,
+        "mean": 1386.7,
+        "min": 1251.6,
+        "p50": 1390.6,
+        "p90": 1446.6,
+        "p95": 1454.8,
+        "p99": 1497.3,
+        "max": 1497.3
+      },
+      "billed_ms_cold": {
+        "n": 30,
+        "mean": 1502.1,
+        "min": 1368,
+        "p50": 1499,
+        "p90": 1561,
+        "p95": 1575,
+        "p99": 1626,
+        "max": 1626
+      },
+      "e2e_cold_ms": {
+        "n": 30,
+        "mean": 2199.6,
+        "min": 2070.5,
+        "p50": 2198.1,
+        "p90": 2315.0,
+        "p95": 2351.6,
+        "p99": 2361.1,
+        "max": 2361.1
+      },
+      "e2e_warm_ms": {
+        "n": 90,
+        "mean": 615.7,
+        "min": 516.5,
+        "p50": 568.6,
+        "p90": 706.2,
+        "p95": 768.0,
+        "p99": 1621.8,
+        "max": 1621.8
+      },
+      "max_used_mb": {
+        "n": 30,
+        "mean": 90.9,
+        "min": 90,
+        "p50": 91,
+        "p90": 91,
+        "p95": 91,
+        "p99": 91,
+        "max": 91
+      },
+      "raw": [
+        {
+          "request_id": "9a0552b0-97de-4873-a82f-fa7a64578bf4",
+          "duration_ms": 1385.04,
+          "billed_ms": 1514,
+          "memory_mb": 512,
+          "max_used_mb": 91,
+          "init_ms": 128.18,
+          "e2e_cold_ms": 2162.3,
+          "e2e_warm_ms": [
+            555.1,
+            541.1,
+            537.9
+          ],
+          "warm_duration_ms": [
+            18.48,
+            16.79,
+            14.69
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "ab1cd530-4580-4c49-9a68-6140e8b1dc00",
+          "duration_ms": 1357.51,
+          "billed_ms": 1479,
+          "memory_mb": 512,
+          "max_used_mb": 91,
+          "init_ms": 121.37,
+          "e2e_cold_ms": 2138.6,
+          "e2e_warm_ms": [
+            545.1,
+            550.5,
+            554.0
+          ],
+          "warm_duration_ms": [
+            13.73,
+            12.55,
+            21.8
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "dca3e6d5-4640-4e21-9af3-edf2e561a877",
+          "duration_ms": 1283.42,
+          "billed_ms": 1400,
+          "memory_mb": 512,
+          "max_used_mb": 91,
+          "init_ms": 115.67,
+          "e2e_cold_ms": 2134.4,
+          "e2e_warm_ms": [
+            568.9,
+            537.6,
+            518.7
+          ],
+          "warm_duration_ms": [
+            14.43,
+            11.21,
+            13.31
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "02631025-ad8d-4055-8696-f01af42177ec",
+          "duration_ms": 1400.03,
+          "billed_ms": 1531,
+          "memory_mb": 512,
+          "max_used_mb": 91,
+          "init_ms": 130.73,
+          "e2e_cold_ms": 2170.1,
+          "e2e_warm_ms": [
+            662.9,
+            554.7,
+            557.5
+          ],
+          "warm_duration_ms": [
+            14.33,
+            22.32,
+            16.79
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "3804afa6-e3d2-40c2-bfe7-60131aaee3c7",
+          "duration_ms": 1446.59,
+          "billed_ms": 1571,
+          "memory_mb": 512,
+          "max_used_mb": 91,
+          "init_ms": 124.13,
+          "e2e_cold_ms": 2210.0,
+          "e2e_warm_ms": [
+            579.6,
+            539.3,
+            605.0
+          ],
+          "warm_duration_ms": [
+            14.53,
+            13.73,
+            22.3
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "4aba0088-dd75-41bb-8819-8a22e65dceca",
+          "duration_ms": 1373.19,
+          "billed_ms": 1499,
+          "memory_mb": 512,
+          "max_used_mb": 91,
+          "init_ms": 124.85,
+          "e2e_cold_ms": 2237.4,
+          "e2e_warm_ms": [
+            562.3,
+            541.1,
+            574.1
+          ],
+          "warm_duration_ms": [
+            14.04,
+            14.01,
+            13.04
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "3e6d0b14-c8be-4601-a77a-ed980e7d6b87",
+          "duration_ms": 1335.38,
+          "billed_ms": 1454,
+          "memory_mb": 512,
+          "max_used_mb": 91,
+          "init_ms": 117.62,
+          "e2e_cold_ms": 2094.6,
+          "e2e_warm_ms": [
+            578.2,
+            553.9,
+            522.1
+          ],
+          "warm_duration_ms": [
+            14.47,
+            17.04,
+            12.98
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "48a8a740-9268-473e-afc4-91442e52670d",
+          "duration_ms": 1377.12,
+          "billed_ms": 1499,
+          "memory_mb": 512,
+          "max_used_mb": 90,
+          "init_ms": 120.9,
+          "e2e_cold_ms": 2265.9,
+          "e2e_warm_ms": [
+            554.8,
+            536.1,
+            595.2
+          ],
+          "warm_duration_ms": [
+            13.39,
+            14.39,
+            13.29
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "245568bd-41ce-49ab-9151-9105f2dc67fa",
+          "duration_ms": 1350.6,
+          "billed_ms": 1466,
+          "memory_mb": 512,
+          "max_used_mb": 91,
+          "init_ms": 114.53,
+          "e2e_cold_ms": 2073.3,
+          "e2e_warm_ms": [
+            539.0,
+            552.5,
+            538.4
+          ],
+          "warm_duration_ms": [
+            13.48,
+            17.79,
+            21.32
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "5c8a89f3-c90f-4765-bb97-c3ed4ecafbbd",
+          "duration_ms": 1356.81,
+          "billed_ms": 1478,
+          "memory_mb": 512,
+          "max_used_mb": 91,
+          "init_ms": 121.13,
+          "e2e_cold_ms": 2351.6,
+          "e2e_warm_ms": [
+            720.3,
+            587.7,
+            565.6
+          ],
+          "warm_duration_ms": [],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "ed1dedcf-7245-45a8-bb6f-16448357d8d4",
+          "duration_ms": 1423.6,
+          "billed_ms": 1523,
+          "memory_mb": 512,
+          "max_used_mb": 91,
+          "init_ms": 99.29,
+          "e2e_cold_ms": 2221.2,
+          "e2e_warm_ms": [
+            615.9,
+            752.5,
+            690.4
+          ],
+          "warm_duration_ms": [
+            21.25,
+            24.86
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "fdee3412-a710-4168-a276-03dbd58cb1e9",
+          "duration_ms": 1369.93,
+          "billed_ms": 1473,
+          "memory_mb": 512,
+          "max_used_mb": 91,
+          "init_ms": 102.44,
+          "e2e_cold_ms": 2265.4,
+          "e2e_warm_ms": [
+            586.3,
+            1533.4,
+            768.0
+          ],
+          "warm_duration_ms": [
+            14.09,
+            20.31,
+            15.87
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "9fbdea4d-4d45-48f8-98a4-38d3008887f1",
+          "duration_ms": 1251.58,
+          "billed_ms": 1368,
+          "memory_mb": 512,
+          "max_used_mb": 91,
+          "init_ms": 115.58,
+          "e2e_cold_ms": 2070.5,
+          "e2e_warm_ms": [
+            605.3,
+            668.0,
+            621.6
+          ],
+          "warm_duration_ms": [
+            13.56,
+            20.66,
+            12.4
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "e553a358-961c-438b-b2ad-8256d1abf3c9",
+          "duration_ms": 1386.57,
+          "billed_ms": 1483,
+          "memory_mb": 512,
+          "max_used_mb": 91,
+          "init_ms": 96.18,
+          "e2e_cold_ms": 2104.2,
+          "e2e_warm_ms": [
+            533.9,
+            544.1,
+            516.5
+          ],
+          "warm_duration_ms": [
+            16.53,
+            22.83,
+            12.31
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "6fdec50c-9acf-4492-9c34-8b510ff88cb6",
+          "duration_ms": 1413.5,
+          "billed_ms": 1536,
+          "memory_mb": 512,
+          "max_used_mb": 91,
+          "init_ms": 122.47,
+          "e2e_cold_ms": 2184.5,
+          "e2e_warm_ms": [
+            598.6,
+            638.6,
+            656.4
+          ],
+          "warm_duration_ms": [
+            16.81,
+            12.46,
+            23.73
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "eac36f13-7cf6-4828-bc0d-0d3dd430c171",
+          "duration_ms": 1395.49,
+          "billed_ms": 1520,
+          "memory_mb": 512,
+          "max_used_mb": 91,
+          "init_ms": 123.85,
+          "e2e_cold_ms": 2294.3,
+          "e2e_warm_ms": [
+            551.9,
+            555.7,
+            569.3
+          ],
+          "warm_duration_ms": [
+            11.77,
+            23.8,
+            23.18
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "8b9a3727-aaac-4deb-ad2e-74e7117164ea",
+          "duration_ms": 1397.93,
+          "billed_ms": 1499,
+          "memory_mb": 512,
+          "max_used_mb": 90,
+          "init_ms": 100.42,
+          "e2e_cold_ms": 2233.8,
+          "e2e_warm_ms": [
+            628.4,
+            556.8,
+            520.3
+          ],
+          "warm_duration_ms": [
+            13.18,
+            20.96
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "5236513e-5bc6-403e-a757-f7193b3e3fcd",
+          "duration_ms": 1364.41,
+          "billed_ms": 1485,
+          "memory_mb": 512,
+          "max_used_mb": 91,
+          "init_ms": 120.3,
+          "e2e_cold_ms": 2253.6,
+          "e2e_warm_ms": [
+            979.0,
+            637.2,
+            546.8
+          ],
+          "warm_duration_ms": [
+            21.85,
+            17.32,
+            12.86
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "59ac8cf9-4a79-4cdb-b126-25831828d8a1",
+          "duration_ms": 1454.77,
+          "billed_ms": 1561,
+          "memory_mb": 512,
+          "max_used_mb": 91,
+          "init_ms": 106.0,
+          "e2e_cold_ms": 2361.1,
+          "e2e_warm_ms": [
+            556.4,
+            565.4,
+            577.1
+          ],
+          "warm_duration_ms": [
+            12.73,
+            12.21,
+            20.54
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "245de7b5-c7ea-46d4-a91d-d9d29e7f4fc6",
+          "duration_ms": 1392.74,
+          "billed_ms": 1504,
+          "memory_mb": 512,
+          "max_used_mb": 91,
+          "init_ms": 110.92,
+          "e2e_cold_ms": 2274.4,
+          "e2e_warm_ms": [
+            764.3,
+            1621.8,
+            558.2
+          ],
+          "warm_duration_ms": [
+            24.43,
+            18.91,
+            22.2
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "18424e20-b4ec-4a35-8079-aac88deda56a",
+          "duration_ms": 1390.62,
+          "billed_ms": 1492,
+          "memory_mb": 512,
+          "max_used_mb": 91,
+          "init_ms": 100.95,
+          "e2e_cold_ms": 2151.6,
+          "e2e_warm_ms": [
+            606.7,
+            621.2,
+            641.5
+          ],
+          "warm_duration_ms": [
+            27.12,
+            22.05,
+            19.74
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "632ae4c9-a1a2-42fc-82fc-2cd35308c1b0",
+          "duration_ms": 1379.6,
+          "billed_ms": 1498,
+          "memory_mb": 512,
+          "max_used_mb": 91,
+          "init_ms": 117.47,
+          "e2e_cold_ms": 2123.7,
+          "e2e_warm_ms": [
+            558.6,
+            925.8,
+            731.3
+          ],
+          "warm_duration_ms": [],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "fb724a93-0a07-4f73-ab02-90e60a192b6b",
+          "duration_ms": 1450.01,
+          "billed_ms": 1575,
+          "memory_mb": 512,
+          "max_used_mb": 91,
+          "init_ms": 124.45,
+          "e2e_cold_ms": 2225.1,
+          "e2e_warm_ms": [
+            542.8,
+            608.8,
+            581.7
+          ],
+          "warm_duration_ms": [
+            13.72,
+            11.94,
+            12.58
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "b6653051-096a-41ff-b445-6f0ef1c9fd4e",
+          "duration_ms": 1426.81,
+          "billed_ms": 1551,
+          "memory_mb": 512,
+          "max_used_mb": 91,
+          "init_ms": 123.76,
+          "e2e_cold_ms": 2315.0,
+          "e2e_warm_ms": [
+            618.1,
+            583.4,
+            551.7
+          ],
+          "warm_duration_ms": [
+            24.39
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "582dcc45-c214-40ff-8079-c35622578229",
+          "duration_ms": 1497.27,
+          "billed_ms": 1626,
+          "memory_mb": 512,
+          "max_used_mb": 91,
+          "init_ms": 128.35,
+          "e2e_cold_ms": 2329.3,
+          "e2e_warm_ms": [
+            656.8,
+            706.2,
+            625.8
+          ],
+          "warm_duration_ms": [
+            18.17
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "13055b2e-fe6b-43d7-afd4-130e6709ffc2",
+          "duration_ms": 1332.81,
+          "billed_ms": 1454,
+          "memory_mb": 512,
+          "max_used_mb": 91,
+          "init_ms": 120.33,
+          "e2e_cold_ms": 2072.2,
+          "e2e_warm_ms": [
+            528.2,
+            597.1,
+            527.0
+          ],
+          "warm_duration_ms": [
+            14.54,
+            15.1,
+            12.71
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "c789287e-67bf-4255-97f9-9482e1abc105",
+          "duration_ms": 1413.21,
+          "billed_ms": 1512,
+          "memory_mb": 512,
+          "max_used_mb": 91,
+          "init_ms": 98.76,
+          "e2e_cold_ms": 2214.3,
+          "e2e_warm_ms": [
+            597.9,
+            553.7,
+            562.8
+          ],
+          "warm_duration_ms": [
+            21.48,
+            13.92,
+            13.64
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "1f7b5dcf-6556-4887-93e6-028af2ea61c2",
+          "duration_ms": 1396.36,
+          "billed_ms": 1506,
+          "memory_mb": 512,
+          "max_used_mb": 91,
+          "init_ms": 108.9,
+          "e2e_cold_ms": 2198.1,
+          "e2e_warm_ms": [
+            520.4,
+            538.6,
+            581.2
+          ],
+          "warm_duration_ms": [
+            13.07,
+            14.65,
+            15.05
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "6d9e02a7-49a8-4c81-b5ae-2a707a036da2",
+          "duration_ms": 1394.64,
+          "billed_ms": 1495,
+          "memory_mb": 512,
+          "max_used_mb": 91,
+          "init_ms": 100.34,
+          "e2e_cold_ms": 2144.0,
+          "e2e_warm_ms": [
+            556.9,
+            538.2,
+            524.9
+          ],
+          "warm_duration_ms": [
+            21.06,
+            20.28,
+            15.1
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "f7ba20c1-4419-4590-918b-dd4e773e4a1f",
+          "duration_ms": 1403.46,
+          "billed_ms": 1511,
+          "memory_mb": 512,
+          "max_used_mb": 91,
+          "init_ms": 106.61,
+          "e2e_cold_ms": 2114.9,
+          "e2e_warm_ms": [
+            628.6,
+            568.6,
+            584.2
+          ],
+          "warm_duration_ms": [
+            19.96,
+            12.17,
+            12.23
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        }
+      ]
+    },
+    "queues": {
+      "function": "medicacareku-dev-queues",
+      "samples": 30,
+      "skipped": 0,
+      "init_ms": {
+        "n": 30,
+        "mean": 120.5,
+        "min": 98.8,
+        "p50": 123.0,
+        "p90": 134.5,
+        "p95": 143.5,
+        "p99": 154.8,
+        "max": 154.8
+      },
+      "duration_ms_cold": {
+        "n": 30,
+        "mean": 1619.9,
+        "min": 1529.0,
+        "p50": 1593.0,
+        "p90": 1674.2,
+        "p95": 1750.0,
+        "p99": 1861.8,
+        "max": 1861.8
+      },
+      "billed_ms_cold": {
+        "n": 30,
+        "mean": 1741.0,
+        "min": 1646,
+        "p50": 1719,
+        "p90": 1805,
+        "p95": 1905,
+        "p99": 2003,
+        "max": 2003
+      },
+      "e2e_cold_ms": {
+        "n": 30,
+        "mean": 2444.2,
+        "min": 2291.9,
+        "p50": 2407.8,
+        "p90": 2590.5,
+        "p95": 2675.7,
+        "p99": 2810.5,
+        "max": 2810.5
+      },
+      "e2e_warm_ms": {
+        "n": 90,
+        "mean": 623.5,
+        "min": 528.6,
+        "p50": 587.3,
+        "p90": 701.0,
+        "p95": 751.7,
+        "p99": 1827.6,
+        "max": 1827.6
+      },
+      "max_used_mb": {
+        "n": 30,
+        "mean": 96.2,
+        "min": 96,
+        "p50": 96,
+        "p90": 97,
+        "p95": 97,
+        "p99": 97,
+        "max": 97
+      },
+      "raw": [
+        {
+          "request_id": "d73a1e9f-1225-4bd4-8144-5fb3284c3333",
+          "duration_ms": 1555.59,
+          "billed_ms": 1660,
+          "memory_mb": 512,
+          "max_used_mb": 96,
+          "init_ms": 103.47,
+          "e2e_cold_ms": 2309.5,
+          "e2e_warm_ms": [
+            562.2,
+            585.1,
+            589.8
+          ],
+          "warm_duration_ms": [
+            35.39,
+            36.09
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "df392ac4-cfad-497a-8f42-30c81ae5c9d9",
+          "duration_ms": 1580.01,
+          "billed_ms": 1704,
+          "memory_mb": 512,
+          "max_used_mb": 96,
+          "init_ms": 123.15,
+          "e2e_cold_ms": 2540.3,
+          "e2e_warm_ms": [
+            663.9,
+            701.0,
+            574.1
+          ],
+          "warm_duration_ms": [
+            28.67,
+            40.89,
+            40.15
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "f515b183-46a1-4ae3-8fac-a4b0c2006581",
+          "duration_ms": 1575.25,
+          "billed_ms": 1677,
+          "memory_mb": 512,
+          "max_used_mb": 96,
+          "init_ms": 101.38,
+          "e2e_cold_ms": 2403.2,
+          "e2e_warm_ms": [
+            631.4,
+            634.7,
+            656.9
+          ],
+          "warm_duration_ms": [],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "00b57b93-8953-4114-a271-2c25c343bd35",
+          "duration_ms": 1622.69,
+          "billed_ms": 1747,
+          "memory_mb": 512,
+          "max_used_mb": 96,
+          "init_ms": 123.48,
+          "e2e_cold_ms": 2372.8,
+          "e2e_warm_ms": [
+            579.7,
+            558.2,
+            594.3
+          ],
+          "warm_duration_ms": [
+            36.98,
+            33.99,
+            30.72
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "c77cef66-6223-4892-9f63-94691aeabf6c",
+          "duration_ms": 1541.31,
+          "billed_ms": 1660,
+          "memory_mb": 512,
+          "max_used_mb": 97,
+          "init_ms": 118.15,
+          "e2e_cold_ms": 2291.9,
+          "e2e_warm_ms": [
+            553.7,
+            552.6,
+            565.1
+          ],
+          "warm_duration_ms": [],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "a7165b3c-1bb7-40bf-bd97-f379af69b7f7",
+          "duration_ms": 1622.73,
+          "billed_ms": 1729,
+          "memory_mb": 512,
+          "max_used_mb": 96,
+          "init_ms": 105.47,
+          "e2e_cold_ms": 2362.6,
+          "e2e_warm_ms": [
+            549.2,
+            557.6,
+            561.3
+          ],
+          "warm_duration_ms": [
+            27.14,
+            32.95,
+            29.42
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "ca6b28b2-8ec2-4436-8279-03f852130041",
+          "duration_ms": 1591.94,
+          "billed_ms": 1696,
+          "memory_mb": 512,
+          "max_used_mb": 96,
+          "init_ms": 103.45,
+          "e2e_cold_ms": 2394.7,
+          "e2e_warm_ms": [
+            703.5,
+            677.6,
+            538.8
+          ],
+          "warm_duration_ms": [
+            28.79,
+            29.1
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "1639f83c-bdea-4281-80ad-030fff94145c",
+          "duration_ms": 1529.01,
+          "billed_ms": 1646,
+          "memory_mb": 512,
+          "max_used_mb": 96,
+          "init_ms": 116.46,
+          "e2e_cold_ms": 2343.1,
+          "e2e_warm_ms": [
+            863.4,
+            905.6,
+            1827.6
+          ],
+          "warm_duration_ms": [
+            28.76,
+            32.22,
+            21.9
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "e0cb0df9-7dec-4ef4-86b8-40d1bca8543b",
+          "duration_ms": 1574.76,
+          "billed_ms": 1680,
+          "memory_mb": 512,
+          "max_used_mb": 96,
+          "init_ms": 104.45,
+          "e2e_cold_ms": 2407.8,
+          "e2e_warm_ms": [
+            679.8,
+            539.4,
+            602.2
+          ],
+          "warm_duration_ms": [
+            29.15,
+            29.26,
+            39.3
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "e5537070-fc8c-4703-9a48-7220d2b7097f",
+          "duration_ms": 1664.01,
+          "billed_ms": 1771,
+          "memory_mb": 512,
+          "max_used_mb": 97,
+          "init_ms": 106.09,
+          "e2e_cold_ms": 2427.4,
+          "e2e_warm_ms": [
+            563.1,
+            584.9,
+            693.8
+          ],
+          "warm_duration_ms": [
+            43.58,
+            39.75,
+            45.89
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "926f128a-9c57-4fbd-a817-61b3cd46075a",
+          "duration_ms": 1592.97,
+          "billed_ms": 1717,
+          "memory_mb": 512,
+          "max_used_mb": 96,
+          "init_ms": 123.68,
+          "e2e_cold_ms": 2347.6,
+          "e2e_warm_ms": [
+            751.7,
+            733.0,
+            683.9
+          ],
+          "warm_duration_ms": [
+            33.02
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "d03d70c2-260b-4a15-85e1-e633a7b8455d",
+          "duration_ms": 1618.33,
+          "billed_ms": 1727,
+          "memory_mb": 512,
+          "max_used_mb": 96,
+          "init_ms": 107.73,
+          "e2e_cold_ms": 2366.3,
+          "e2e_warm_ms": [
+            594.7,
+            553.4,
+            601.5
+          ],
+          "warm_duration_ms": [
+            43.28
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "9d1f9242-0217-4cab-b1b0-14d4005c4b3d",
+          "duration_ms": 1588.64,
+          "billed_ms": 1710,
+          "memory_mb": 512,
+          "max_used_mb": 96,
+          "init_ms": 120.56,
+          "e2e_cold_ms": 2388.7,
+          "e2e_warm_ms": [
+            642.1,
+            657.4,
+            622.9
+          ],
+          "warm_duration_ms": [
+            39.71
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "e26e8e86-84aa-4618-a4ae-4be8c2831bf3",
+          "duration_ms": 1663.48,
+          "billed_ms": 1788,
+          "memory_mb": 512,
+          "max_used_mb": 96,
+          "init_ms": 123.6,
+          "e2e_cold_ms": 2587.9,
+          "e2e_warm_ms": [
+            667.8,
+            637.2,
+            800.6
+          ],
+          "warm_duration_ms": [
+            49.56,
+            32.57,
+            31.1
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "109cb115-8df3-476a-87dd-0dfe3821189c",
+          "duration_ms": 1555.14,
+          "billed_ms": 1676,
+          "memory_mb": 512,
+          "max_used_mb": 96,
+          "init_ms": 120.8,
+          "e2e_cold_ms": 2630.0,
+          "e2e_warm_ms": [
+            675.2,
+            718.9,
+            650.5
+          ],
+          "warm_duration_ms": [
+            29.0,
+            41.17,
+            41.84
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "7449810a-118a-41e7-9a94-8efdd02483f0",
+          "duration_ms": 1749.95,
+          "billed_ms": 1905,
+          "memory_mb": 512,
+          "max_used_mb": 96,
+          "init_ms": 154.84,
+          "e2e_cold_ms": 2546.7,
+          "e2e_warm_ms": [
+            557.4,
+            613.4,
+            572.2
+          ],
+          "warm_duration_ms": [],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "14140440-aae0-42b9-9be5-964523b0c275",
+          "duration_ms": 1861.83,
+          "billed_ms": 2003,
+          "memory_mb": 512,
+          "max_used_mb": 96,
+          "init_ms": 140.84,
+          "e2e_cold_ms": 2810.5,
+          "e2e_warm_ms": [
+            624.1,
+            587.5,
+            574.8
+          ],
+          "warm_duration_ms": [
+            37.18,
+            46.17,
+            33.33
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "8b9d6278-cecb-443a-aeaa-a002bf451622",
+          "duration_ms": 1661.76,
+          "billed_ms": 1797,
+          "memory_mb": 512,
+          "max_used_mb": 97,
+          "init_ms": 134.46,
+          "e2e_cold_ms": 2409.9,
+          "e2e_warm_ms": [
+            624.8,
+            616.6,
+            607.5
+          ],
+          "warm_duration_ms": [
+            36.05,
+            45.72,
+            31.01
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "238824fc-d03d-4e2f-924e-254c23de5c59",
+          "duration_ms": 1567.07,
+          "billed_ms": 1691,
+          "memory_mb": 512,
+          "max_used_mb": 96,
+          "init_ms": 123.01,
+          "e2e_cold_ms": 2294.3,
+          "e2e_warm_ms": [
+            639.1,
+            528.6,
+            553.0
+          ],
+          "warm_duration_ms": [
+            26.75,
+            32.05,
+            30.12
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "39e02cb8-f463-4519-9c37-ec07230ddc51",
+          "duration_ms": 1671.7,
+          "billed_ms": 1779,
+          "memory_mb": 512,
+          "max_used_mb": 96,
+          "init_ms": 107.19,
+          "e2e_cold_ms": 2435.6,
+          "e2e_warm_ms": [
+            577.9,
+            561.3,
+            554.9
+          ],
+          "warm_duration_ms": [
+            36.89,
+            41.04,
+            43.14
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "7a4c3a14-f26a-4fd2-a210-489b57d9c39f",
+          "duration_ms": 1569.42,
+          "billed_ms": 1699,
+          "memory_mb": 512,
+          "max_used_mb": 96,
+          "init_ms": 129.3,
+          "e2e_cold_ms": 2403.3,
+          "e2e_warm_ms": [
+            646.6,
+            711.2,
+            663.2
+          ],
+          "warm_duration_ms": [
+            31.78,
+            41.3,
+            38.88
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "df3d0a9a-ec7b-49d5-80b8-b48174d4a302",
+          "duration_ms": 1626.08,
+          "billed_ms": 1770,
+          "memory_mb": 512,
+          "max_used_mb": 96,
+          "init_ms": 143.51,
+          "e2e_cold_ms": 2458.4,
+          "e2e_warm_ms": [
+            587.3,
+            580.9,
+            550.8
+          ],
+          "warm_duration_ms": [
+            31.48,
+            40.12,
+            32.22
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "f504f712-30fa-4926-9ecf-28be5b17dcd7",
+          "duration_ms": 1737.02,
+          "billed_ms": 1862,
+          "memory_mb": 512,
+          "max_used_mb": 96,
+          "init_ms": 124.71,
+          "e2e_cold_ms": 2675.7,
+          "e2e_warm_ms": [
+            583.3,
+            550.0,
+            564.4
+          ],
+          "warm_duration_ms": [],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "5bc93c23-8b9e-48c1-9aa2-ebf0603f0866",
+          "duration_ms": 1674.21,
+          "billed_ms": 1805,
+          "memory_mb": 512,
+          "max_used_mb": 97,
+          "init_ms": 130.19,
+          "e2e_cold_ms": 2590.5,
+          "e2e_warm_ms": [
+            565.4,
+            558.6,
+            582.8
+          ],
+          "warm_duration_ms": [
+            45.81,
+            44.23,
+            43.63
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "b38fbc27-d932-4ce7-8a37-3d8017507f56",
+          "duration_ms": 1634.97,
+          "billed_ms": 1734,
+          "memory_mb": 512,
+          "max_used_mb": 96,
+          "init_ms": 98.76,
+          "e2e_cold_ms": 2427.5,
+          "e2e_warm_ms": [
+            584.1,
+            544.2,
+            546.9
+          ],
+          "warm_duration_ms": [
+            44.6,
+            28.33,
+            38.2
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "018f07a9-748f-4161-ba01-40cb80326cda",
+          "duration_ms": 1578.29,
+          "billed_ms": 1705,
+          "memory_mb": 512,
+          "max_used_mb": 97,
+          "init_ms": 126.3,
+          "e2e_cold_ms": 2325.6,
+          "e2e_warm_ms": [
+            549.2,
+            536.7,
+            577.8
+          ],
+          "warm_duration_ms": [
+            35.0,
+            28.52,
+            27.25
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "58adc974-2e17-4caa-84b0-963fed6167ff",
+          "duration_ms": 1570.65,
+          "billed_ms": 1690,
+          "memory_mb": 512,
+          "max_used_mb": 96,
+          "init_ms": 118.86,
+          "e2e_cold_ms": 2445.5,
+          "e2e_warm_ms": [
+            655.6,
+            631.9,
+            592.5
+          ],
+          "warm_duration_ms": [
+            32.44,
+            29.74,
+            39.9
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "896a9730-3e90-4bc1-af38-9b2f084ef969",
+          "duration_ms": 1608.54,
+          "billed_ms": 1735,
+          "memory_mb": 512,
+          "max_used_mb": 96,
+          "init_ms": 125.72,
+          "e2e_cold_ms": 2480.5,
+          "e2e_warm_ms": [
+            599.0,
+            537.6,
+            577.0
+          ],
+          "warm_duration_ms": [
+            45.33,
+            29.0,
+            35.23
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "f0c56376-a281-46f4-820d-75be78bb036e",
+          "duration_ms": 1618.46,
+          "billed_ms": 1748,
+          "memory_mb": 512,
+          "max_used_mb": 96,
+          "init_ms": 129.54,
+          "e2e_cold_ms": 2514.3,
+          "e2e_warm_ms": [
+            536.7,
+            555.8,
+            565.0
+          ],
+          "warm_duration_ms": [
+            31.35,
+            30.52,
+            30.3
+          ],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        },
+        {
+          "request_id": "71dda0b4-d456-4978-a9ae-c1d9c5bb253f",
+          "duration_ms": 1592.45,
+          "billed_ms": 1719,
+          "memory_mb": 512,
+          "max_used_mb": 96,
+          "init_ms": 125.66,
+          "e2e_cold_ms": 2333.1,
+          "e2e_warm_ms": [
+            566.1,
+            589.5,
+            590.3
+          ],
+          "warm_duration_ms": [],
+          "memory_config_mb": 512,
+          "architectures": [
+            "x86_64"
+          ],
+          "code_size": 29785
+        }
+      ]
+    }
+  }
+}

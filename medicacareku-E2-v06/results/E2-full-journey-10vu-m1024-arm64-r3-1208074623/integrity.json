@@ -1,0 +1,14 @@
+{
+  "tickets": 288,
+  "duplicate_numbers": 0,
+  "last_issued": 288,
+  "gaps": 0,
+  "over_quota": false,
+  "max_number": 288,
+  "by_status": {
+    "CALLED": 28,
+    "BOOKED": 249,
+    "CHECKED_IN": 11
+  },
+  "ok": true
+}

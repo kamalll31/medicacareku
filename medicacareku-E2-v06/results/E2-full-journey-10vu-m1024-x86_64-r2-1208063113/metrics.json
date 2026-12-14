@@ -1,0 +1,3750 @@
+{
+ "run_id": "E2-full-journey-10vu-m1024-x86_64-r2-1208063113",
+ "window": {
+  "start_epoch": 1796711437,
+  "end_epoch": 1796712018,
+  "start": "2026-12-08T06:30:37+00:00",
+  "end": "2026-12-08T06:40:18+00:00"
+ },
+ "resources": {
+  "functions": {
+   "AdminMasterFn": "medicacareku-dev-admin-master",
+   "AdminQueuesFn": "medicacareku-dev-admin-queues",
+   "BroadcasterFn": "medicacareku-dev-broadcaster",
+   "DashboardFn": "medicacareku-dev-dashboard",
+   "PublicCatalogFn": "medicacareku-dev-public-catalog",
+   "QueuesFn": "medicacareku-dev-queues",
+   "WsAuthorizerFn": "medicacareku-dev-ws-authorizer",
+   "WsConnectionFn": "medicacareku-dev-ws-connection"
+  },
+  "tables": {
+   "ConnectionsTable": "medicacareku-dev-ConnectionsTable-CA728XK8D7U6",
+   "DoctorsTable": "medicacareku-dev-DoctorsTable-O2KMQZ0TU60J",
+   "QueueControlTable": "medicacareku-dev-QueueControlTable-1UAX4K8TOCJWL",
+   "QueuesTable": "medicacareku-dev-QueuesTable-ZGCT346F2SLW",
+   "SchedulesTable": "medicacareku-dev-SchedulesTable-ZTNPQOBRIITN"
+  },
+  "apis": {
+   "HttpApi": "egj4urili7",
+   "WsApi": "3gkya473p2"
+  },
+  "log_groups": {
+   "AdminMasterLogs": "/aws/lambda/medicacareku-dev-admin-master",
+   "AdminQueuesLogs": "/aws/lambda/medicacareku-dev-admin-queues",
+   "ApiAccessLogs": "/aws/apigateway/medicacareku-dev-http",
+   "BroadcasterLogs": "/aws/lambda/medicacareku-dev-broadcaster",
+   "DashboardLogs": "/aws/lambda/medicacareku-dev-dashboard",
+   "PublicCatalogLogs": "/aws/lambda/medicacareku-dev-public-catalog",
+   "QueuesLogs": "/aws/lambda/medicacareku-dev-queues",
+   "WsAuthorizerLogs": "/aws/lambda/medicacareku-dev-ws-authorizer",
+   "WsConnectionLogs": "/aws/lambda/medicacareku-dev-ws-connection"
+  }
+ },
+ "totals": {
+  "lambda_invocations": 2392.0,
+  "lambda_errors": 0.0,
+  "lambda_throttles": 0.0,
+  "lambda_peak_concurrency_account": 4.0,
+  "http_api_requests": 2084.0,
+  "http_api_5xx": 0.0,
+  "http_api_4xx": 0.0,
+  "ws_messages": 0,
+  "ws_connects": 0,
+  "ddb_rru": 7238.0,
+  "ddb_wru": 2184.0,
+  "ddb_throttled": 0,
+  "log_ingest_bytes": 1586518.0,
+  "lambda_billed_ms": {
+   "AdminMasterFn": 882.0,
+   "AdminQueuesFn": 3423.0,
+   "BroadcasterFn": 5881.0,
+   "DashboardFn": null,
+   "PublicCatalogFn": 26328.0,
+   "QueuesFn": 11765.0,
+   "WsAuthorizerFn": null,
+   "WsConnectionFn": null
+  },
+  "lambda_init_ms": {
+   "AdminMasterFn": 158.58,
+   "AdminQueuesFn": 228.84,
+   "BroadcasterFn": 220.06,
+   "DashboardFn": null,
+   "PublicCatalogFn": 339.14,
+   "QueuesFn": 250.03,
+   "WsAuthorizerFn": null,
+   "WsConnectionFn": null
+  }
+ },
+ "summary": {
+  "lambda:AdminMasterFn": {
+   "Invocations": {
+    "Sum": {
+     "points": 1,
+     "sum": 1.0
+    }
+   },
+   "Errors": {
+    "Sum": {
+     "points": 1,
+     "sum": 0.0
+    }
+   },
+   "Throttles": {
+    "Sum": {
+     "points": 1,
+     "sum": 0.0
+    }
+   },
+   "ConcurrentExecutions": {
+    "Maximum": {
+     "points": 1,
+     "max": 1.0
+    }
+   },
+   "Duration": {
+    "Average": {
+     "points": 1,
+     "median_of_minutes": 723.16,
+     "peak_minute": 723.16
+    },
+    "p95": {
+     "points": 1,
+     "median_of_minutes": 723.16,
+     "peak_minute": 723.16
+    },
+    "p99": {
+     "points": 1,
+     "median_of_minutes": 723.16,
+     "peak_minute": 723.16
+    },
+    "Maximum": {
+     "points": 1,
+     "max": 723.16
+    }
+   }
+  },
+  "lambda:AdminQueuesFn": {
+   "Invocations": {
+    "Sum": {
+     "points": 6,
+     "sum": 69.0
+    }
+   },
+   "Errors": {
+    "Sum": {
+     "points": 6,
+     "sum": 0.0
+    }
+   },
+   "Throttles": {
+    "Sum": {
+     "points": 6,
+     "sum": 0.0
+    }
+   },
+   "ConcurrentExecutions": {
+    "Maximum": {
+     "points": 6,
+     "max": 2.0
+    }
+   },
+   "Duration": {
+    "Average": {
+     "points": 6,
+     "median_of_minutes": 14.708,
+     "peak_minute": 146.913
+    },
+    "p95": {
+     "points": 6,
+     "median_of_minutes": 20.016,
+     "peak_minute": 797.454
+    },
+    "p99": {
+     "points": 6,
+     "median_of_minutes": 20.573,
+     "peak_minute": 800.114
+    },
+    "Maximum": {
+     "points": 6,
+     "max": 800.78
+    }
+   }
+  },
+  "lambda:BroadcasterFn": {
+   "Invocations": {
+    "Sum": {
+     "points": 7,
+     "sum": 308.0
+    }
+   },
+   "Errors": {
+    "Sum": {
+     "points": 7,
+     "sum": 0.0
+    }
+   },
+   "Throttles": {
+    "Sum": {
+     "points": 7,
+     "sum": 0.0
+    }
+   },
+   "ConcurrentExecutions": {
+    "Maximum": {
+     "points": 7,
+     "max": 2.0
+    }
+   },
+   "Duration": {
+    "Average": {
+     "points": 7,
+     "median_of_minutes": 13.852,
+     "peak_minute": 148.254
+    },
+    "p95": {
+     "points": 7,
+     "median_of_minutes": 31.589,
+     "peak_minute": 725.862
+    },
+    "p99": {
+     "points": 7,
+     "median_of_minutes": 41.219,
+     "peak_minute": 732.253
+    },
+    "Maximum": {
+     "points": 7,
+     "max": 733.86
+    }
+   },
+   "IteratorAge": {
+    "Maximum": {
+     "points": 7,
+     "max": 1487.0
+    },
+    "Average": {
+     "points": 7,
+     "median_of_minutes": 800.328,
+     "peak_minute": 920.8
+    }
+   }
+  },
+  "lambda:DashboardFn": {
+   "Invocations": {
+    "Sum": {
+     "points": 0
+    }
+   },
+   "Errors": {
+    "Sum": {
+     "points": 0
+    }
+   },
+   "Throttles": {
+    "Sum": {
+     "points": 0
+    }
+   },
+   "ConcurrentExecutions": {
+    "Maximum": {
+     "points": 0
+    }
+   },
+   "Duration": {
+    "Average": {
+     "points": 0
+    },
+    "p95": {
+     "points": 0
+    },
+    "p99": {
+     "points": 0
+    },
+    "Maximum": {
+     "points": 0
+    }
+   }
+  },
+  "lambda:PublicCatalogFn": {
+   "Invocations": {
+    "Sum": {
+     "points": 7,
+     "sum": 1684.0
+    }
+   },
+   "Errors": {
+    "Sum": {
+     "points": 7,
+     "sum": 0.0
+    }
+   },
+   "Throttles": {
+    "Sum": {
+     "points": 7,
+     "sum": 0.0
+    }
+   },
+   "ConcurrentExecutions": {
+    "Maximum": {
+     "points": 7,
+     "max": 3.0
+    }
+   },
+   "Duration": {
+    "Average": {
+     "points": 7,
+     "median_of_minutes": 14.943,
+     "peak_minute": 31.806
+    },
+    "p95": {
+     "points": 7,
+     "median_of_minutes": 22.948,
+     "peak_minute": 28.643
+    },
+    "p99": {
+     "points": 7,
+     "median_of_minutes": 26.775,
+     "peak_minute": 658.325
+    },
+    "Maximum": {
+     "points": 7,
+     "max": 697.56
+    }
+   }
+  },
+  "lambda:QueuesFn": {
+   "Invocations": {
+    "Sum": {
+     "points": 7,
+     "sum": 330.0
+    }
+   },
+   "Errors": {
+    "Sum": {
+     "points": 7,
+     "sum": 0.0
+    }
+   },
+   "Throttles": {
+    "Sum": {
+     "points": 7,
+     "sum": 0.0
+    }
+   },
+   "ConcurrentExecutions": {
+    "Maximum": {
+     "points": 7,
+     "max": 2.0
+    }
+   },
+   "Duration": {
+    "Average": {
+     "points": 7,
+     "median_of_minutes": 29.361,
+     "peak_minute": 176.012
+    },
+    "p95": {
+     "points": 7,
+     "median_of_minutes": 34.494,
+     "peak_minute": 826.397
+    },
+    "p99": {
+     "points": 7,
+     "median_of_minutes": 38.29,
+     "peak_minute": 837.852
+    },
+    "Maximum": {
+     "points": 7,
+     "max": 840.74
+    }
+   }
+  },
+  "lambda:WsAuthorizerFn": {
+   "Invocations": {
+    "Sum": {
+     "points": 0
+    }
+   },
+   "Errors": {
+    "Sum": {
+     "points": 0
+    }
+   },
+   "Throttles": {
+    "Sum": {
+     "points": 0
+    }
+   },
+   "ConcurrentExecutions": {
+    "Maximum": {
+     "points": 0
+    }
+   },
+   "Duration": {
+    "Average": {
+     "points": 0
+    },
+    "p95": {
+     "points": 0
+    },
+    "p99": {
+     "points": 0
+    },
+    "Maximum": {
+     "points": 0
+    }
+   }
+  },
+  "lambda:WsConnectionFn": {
+   "Invocations": {
+    "Sum": {
+     "points": 0
+    }
+   },
+   "Errors": {
+    "Sum": {
+     "points": 0
+    }
+   },
+   "Throttles": {
+    "Sum": {
+     "points": 0
+    }
+   },
+   "ConcurrentExecutions": {
+    "Maximum": {
+     "points": 0
+    }
+   },
+   "Duration": {
+    "Average": {
+     "points": 0
+    },
+    "p95": {
+     "points": 0
+    },
+    "p99": {
+     "points": 0
+    },
+    "Maximum": {
+     "points": 0
+    }
+   }
+  },
+  "ddb:ConnectionsTable": {
+   "ConsumedReadCapacityUnits": {
+    "Sum": {
+     "points": 7,
+     "sum": 0.0
+    }
+   },
+   "ConsumedWriteCapacityUnits": {
+    "Sum": {
+     "points": 7,
+     "sum": 0.0
+    }
+   }
+  },
+  "ddb:ConnectionsTable#schedule-index": {
+   "ConsumedReadCapacityUnits": {
+    "Sum": {
+     "points": 8,
+     "sum": 308.0
+    }
+   },
+   "ConsumedWriteCapacityUnits": {
+    "Sum": {
+     "points": 7,
+     "sum": 0.0
+    }
+   }
+  },
+  "ddb:DoctorsTable": {
+   "ConsumedReadCapacityUnits": {
+    "Sum": {
+     "points": 7,
+     "sum": 0.5
+    }
+   },
+   "ConsumedWriteCapacityUnits": {
+    "Sum": {
+     "points": 7,
+     "sum": 0.0
+    }
+   }
+  },
+  "ddb:DoctorsTable#category-index": {
+   "ConsumedReadCapacityUnits": {
+    "Sum": {
+     "points": 8,
+     "sum": 1060.5
+    }
+   },
+   "ConsumedWriteCapacityUnits": {
+    "Sum": {
+     "points": 7,
+     "sum": 0.0
+    }
+   }
+  },
+  "ddb:QueueControlTable": {
+   "ConsumedReadCapacityUnits": {
+    "Sum": {
+     "points": 8,
+     "sum": 3699.0
+    }
+   },
+   "ConsumedWriteCapacityUnits": {
+    "Sum": {
+     "points": 7,
+     "sum": 1052.0
+    }
+   }
+  },
+  "ddb:QueuesTable": {
+   "ConsumedReadCapacityUnits": {
+    "Sum": {
+     "points": 8,
+     "sum": 110.0
+    }
+   },
+   "ConsumedWriteCapacityUnits": {
+    "Sum": {
+     "points": 8,
+     "sum": 331.0
+    }
+   }
+  },
+  "ddb:QueuesTable#date-status-index": {
+   "ConsumedReadCapacityUnits": {
+    "Sum": {
+     "points": 8,
+     "sum": 131.5
+    }
+   },
+   "ConsumedWriteCapacityUnits": {
+    "Sum": {
+     "points": 8,
+     "sum": 399.0
+    }
+   }
+  },
+  "ddb:QueuesTable#schedule-status-index": {
+   "ConsumedReadCapacityUnits": {
+    "Sum": {
+     "points": 8,
+     "sum": 1190.5
+    }
+   },
+   "ConsumedWriteCapacityUnits": {
+    "Sum": {
+     "points": 8,
+     "sum": 399.0
+    }
+   }
+  },
+  "ddb:SchedulesTable#doctor-index": {
+   "ConsumedReadCapacityUnits": {
+    "Sum": {
+     "points": 7,
+     "sum": 0.0
+    }
+   },
+   "ConsumedWriteCapacityUnits": {
+    "Sum": {
+     "points": 7,
+     "sum": 1.0
+    }
+   }
+  },
+  "ddb:SchedulesTable#date-index": {
+   "ConsumedReadCapacityUnits": {
+    "Sum": {
+     "points": 8,
+     "sum": 353.0
+    }
+   },
+   "ConsumedWriteCapacityUnits": {
+    "Sum": {
+     "points": 7,
+     "sum": 1.0
+    }
+   }
+  },
+  "ddb:SchedulesTable": {
+   "ConsumedReadCapacityUnits": {
+    "Sum": {
+     "points": 8,
+     "sum": 385.0
+    }
+   },
+   "ConsumedWriteCapacityUnits": {
+    "Sum": {
+     "points": 1,
+     "sum": 1.0
+    }
+   }
+  },
+  "apigw:HttpApi": {
+   "Count": {
+    "Sum": {
+     "points": 7,
+     "sum": 2084.0
+    }
+   },
+   "4xx": {
+    "Sum": {
+     "points": 7,
+     "sum": 0.0
+    }
+   },
+   "5xx": {
+    "Sum": {
+     "points": 7,
+     "sum": 0.0
+    }
+   },
+   "Latency": {
+    "Average": {
+     "points": 7,
+     "median_of_minutes": 28.723,
+     "peak_minute": 116.188
+    },
+    "p95": {
+     "points": 7,
+     "median_of_minutes": 43.187,
+     "peak_minute": 1070.962
+    },
+    "p99": {
+     "points": 7,
+     "median_of_minutes": 63.301,
+     "peak_minute": 1136.893
+    }
+   },
+   "IntegrationLatency": {
+    "Average": {
+     "points": 7,
+     "median_of_minutes": 28.282,
+     "peak_minute": 114.354
+    },
+    "p95": {
+     "points": 7,
+     "median_of_minutes": 42.284,
+     "peak_minute": 1011.833
+    },
+    "p99": {
+     "points": 7,
+     "median_of_minutes": 49.063,
+     "peak_minute": 1128.434
+    }
+   }
+  },
+  "logs:AdminMasterLogs": {
+   "IncomingBytes": {
+    "Sum": {
+     "points": 1,
+     "sum": 765.0
+    }
+   }
+  },
+  "logs:AdminQueuesLogs": {
+   "IncomingBytes": {
+    "Sum": {
+     "points": 6,
+     "sum": 38368.0
+    }
+   }
+  },
+  "logs:ApiAccessLogs": {
+   "IncomingBytes": {
+    "Sum": {
+     "points": 7,
+     "sum": 381386.0
+    }
+   }
+  },
+  "logs:BroadcasterLogs": {
+   "IncomingBytes": {
+    "Sum": {
+     "points": 7,
+     "sum": 105736.0
+    }
+   }
+  },
+  "logs:DashboardLogs": {
+   "IncomingBytes": {
+    "Sum": {
+     "points": 0
+    }
+   }
+  },
+  "logs:PublicCatalogLogs": {
+   "IncomingBytes": {
+    "Sum": {
+     "points": 7,
+     "sum": 886932.0
+    }
+   }
+  },
+  "logs:QueuesLogs": {
+   "IncomingBytes": {
+    "Sum": {
+     "points": 7,
+     "sum": 173331.0
+    }
+   }
+  },
+  "logs:WsAuthorizerLogs": {
+   "IncomingBytes": {
+    "Sum": {
+     "points": 0
+    }
+   }
+  },
+  "logs:WsConnectionLogs": {
+   "IncomingBytes": {
+    "Sum": {
+     "points": 0
+    }
+   }
+  },
+  "account": {
+   "ConcurrentExecutions": {
+    "Maximum": {
+     "points": 7,
+     "max": 4.0
+    }
+   },
+   "UnreservedConcurrentExecutions": {
+    "Maximum": {
+     "points": 7,
+     "max": 4.0
+    }
+   }
+  }
+ },
+ "lambda_reports": {
+  "AdminMasterFn": {
+   "invocations": 1.0,
+   "coldStarts": 1.0,
+   "avgDurationMs": 723.16,
+   "p50DurationMs": 723.16,
+   "p95DurationMs": 723.16,
+   "p99DurationMs": 723.16,
+   "maxDurationMs": 723.16,
+   "billedMsSum": 882.0,
+   "avgInitMs": 158.58,
+   "p95InitMs": 158.58,
+   "initMsSum": 158.58,
+   "maxMemoryMB": 86.7844,
+   "status": "Complete",
+   "function": "medicacareku-dev-admin-master",
+   "memory_mb": 1024,
+   "architectures": [
+    "x86_64"
+   ],
+   "code_size": 29785,
+   "runtime": "python3.12",
+   "timeout_s": 10
+  },
+  "AdminQueuesFn": {
+   "invocations": 69.0,
+   "coldStarts": 2.0,
+   "avgDurationMs": 45.7572,
+   "p50DurationMs": 14.06,
+   "p95DurationMs": 20.86,
+   "p99DurationMs": 800.78,
+   "maxDurationMs": 800.78,
+   "billedMsSum": 3423.0,
+   "avgInitMs": 114.42,
+   "p95InitMs": 122.48,
+   "initMsSum": 228.84,
+   "maxMemoryMB": 107.7652,
+   "status": "Complete",
+   "function": "medicacareku-dev-admin-queues",
+   "memory_mb": 1024,
+   "architectures": [
+    "x86_64"
+   ],
+   "code_size": 29785,
+   "runtime": "python3.12",
+   "timeout_s": 10
+  },
+  "BroadcasterFn": {
+   "invocations": 308.0,
+   "coldStarts": 2.0,
+   "avgDurationMs": 17.9065,
+   "p50DurationMs": 9.0061,
+   "p95DurationMs": 31.0092,
+   "p99DurationMs": 43.5154,
+   "maxDurationMs": 733.86,
+   "billedMsSum": 5881.0,
+   "avgInitMs": 110.03,
+   "p95InitMs": 121.02,
+   "initMsSum": 220.06,
+   "maxMemoryMB": 86.7844,
+   "status": "Complete",
+   "function": "medicacareku-dev-broadcaster",
+   "memory_mb": 1024,
+   "architectures": [
+    "x86_64"
+   ],
+   "code_size": 29785,
+   "runtime": "python3.12",
+   "timeout_s": 30
+  },
+  "DashboardFn": {
+   "status": "Complete",
+   "invocations": 0,
+   "function": "medicacareku-dev-dashboard",
+   "memory_mb": 1024,
+   "architectures": [
+    "x86_64"
+   ],
+   "code_size": 29785,
+   "runtime": "python3.12",
+   "timeout_s": 10
+  },
+  "PublicCatalogFn": {
+   "invocations": 1684.0,
+   "coldStarts": 3.0,
+   "avgDurationMs": 14.9358,
+   "p50DurationMs": 12.4378,
+   "p95DurationMs": 22.431,
+   "p99DurationMs": 26.1374,
+   "maxDurationMs": 697.56,
+   "billedMsSum": 26328.0,
+   "avgInitMs": 113.0467,
+   "p95InitMs": 121.24,
+   "initMsSum": 339.14,
+   "maxMemoryMB": 87.738,
+   "status": "Complete",
+   "function": "medicacareku-dev-public-catalog",
+   "memory_mb": 1024,
+   "architectures": [
+    "x86_64"
+   ],
+   "code_size": 29785,
+   "runtime": "python3.12",
+   "timeout_s": 5
+  },
+  "QueuesFn": {
+   "invocations": 330.0,
+   "coldStarts": 2.0,
+   "avgDurationMs": 34.389,
+   "p50DurationMs": 29.675,
+   "p95DurationMs": 35.2766,
+   "p99DurationMs": 46.9027,
+   "maxDurationMs": 840.74,
+   "billedMsSum": 11765.0,
+   "avgInitMs": 125.015,
+   "p95InitMs": 128.55,
+   "initMsSum": 250.03,
+   "maxMemoryMB": 92.5064,
+   "status": "Complete",
+   "function": "medicacareku-dev-queues",
+   "memory_mb": 1024,
+   "architectures": [
+    "x86_64"
+   ],
+   "code_size": 29785,
+   "runtime": "python3.12",
+   "timeout_s": 10
+  },
+  "WsAuthorizerFn": {
+   "status": "Complete",
+   "invocations": 0,
+   "function": "medicacareku-dev-ws-authorizer",
+   "memory_mb": 1024,
+   "architectures": [
+    "x86_64"
+   ],
+   "code_size": 29785,
+   "runtime": "python3.12",
+   "timeout_s": 5
+  },
+  "WsConnectionFn": {
+   "status": "Complete",
+   "invocations": 0,
+   "function": "medicacareku-dev-ws-connection",
+   "memory_mb": 1024,
+   "architectures": [
+    "x86_64"
+   ],
+   "code_size": 29785,
+   "runtime": "python3.12",
+   "timeout_s": 5
+  }
+ },
+ "series": [
+  {
+   "label": "lambda:AdminMasterFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Invocations",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-admin-master"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00"
+   ],
+   "values": [
+    1.0
+   ]
+  },
+  {
+   "label": "lambda:AdminMasterFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Errors",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-admin-master"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00"
+   ],
+   "values": [
+    0.0
+   ]
+  },
+  {
+   "label": "lambda:AdminMasterFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Throttles",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-admin-master"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00"
+   ],
+   "values": [
+    0.0
+   ]
+  },
+  {
+   "label": "lambda:AdminMasterFn",
+   "namespace": "AWS/Lambda",
+   "metric": "ConcurrentExecutions",
+   "stat": "Maximum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-admin-master"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00"
+   ],
+   "values": [
+    1.0
+   ]
+  },
+  {
+   "label": "lambda:AdminMasterFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Duration",
+   "stat": "Average",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-admin-master"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00"
+   ],
+   "values": [
+    723.16
+   ]
+  },
+  {
+   "label": "lambda:AdminMasterFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Duration",
+   "stat": "p95",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-admin-master"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00"
+   ],
+   "values": [
+    723.16
+   ]
+  },
+  {
+   "label": "lambda:AdminMasterFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Duration",
+   "stat": "p99",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-admin-master"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00"
+   ],
+   "values": [
+    723.16
+   ]
+  },
+  {
+   "label": "lambda:AdminMasterFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Duration",
+   "stat": "Maximum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-admin-master"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00"
+   ],
+   "values": [
+    723.16
+   ]
+  },
+  {
+   "label": "lambda:AdminQueuesFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Invocations",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-admin-queues"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    11.0,
+    18.0,
+    9.0,
+    10.0,
+    15.0,
+    6.0
+   ]
+  },
+  {
+   "label": "lambda:AdminQueuesFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Errors",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-admin-queues"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "lambda:AdminQueuesFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Throttles",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-admin-queues"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "lambda:AdminQueuesFn",
+   "namespace": "AWS/Lambda",
+   "metric": "ConcurrentExecutions",
+   "stat": "Maximum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-admin-queues"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    2.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "label": "lambda:AdminQueuesFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Duration",
+   "stat": "Average",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-admin-queues"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    139.38545454545454,
+    14.893333333333336,
+    14.523333333333333,
+    13.477,
+    13.931333333333333,
+    146.91333333333333
+   ]
+  },
+  {
+   "label": "lambda:AdminQueuesFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Duration",
+   "stat": "p95",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-admin-queues"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    720.4521555071409,
+    19.93915816597212,
+    20.093279492215526,
+    16.08006266899957,
+    16.806943158240706,
+    797.4540000088406
+   ]
+  },
+  {
+   "label": "lambda:AdminQueuesFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Duration",
+   "stat": "p99",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-admin-queues"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    722.9053877925655,
+    20.44225479235641,
+    20.70435036530029,
+    16.25577318271843,
+    17.279737664849566,
+    800.1136920895518
+   ]
+  },
+  {
+   "label": "lambda:AdminQueuesFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Duration",
+   "stat": "Maximum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-admin-queues"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    723.52,
+    20.57,
+    20.86,
+    16.3,
+    17.4,
+    800.78
+   ]
+  },
+  {
+   "label": "lambda:BroadcasterFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Invocations",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-broadcaster"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    10.0,
+    54.0,
+    55.0,
+    55.0,
+    53.0,
+    61.0,
+    20.0
+   ]
+  },
+  {
+   "label": "lambda:BroadcasterFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Errors",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-broadcaster"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "lambda:BroadcasterFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Throttles",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-broadcaster"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "lambda:BroadcasterFn",
+   "namespace": "AWS/Lambda",
+   "metric": "ConcurrentExecutions",
+   "stat": "Maximum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-broadcaster"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "label": "lambda:BroadcasterFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Duration",
+   "stat": "Average",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-broadcaster"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    148.254,
+    13.121481462962963,
+    16.00327270909091,
+    11.687454527272726,
+    12.695849037735849,
+    13.852458999999998,
+    14.160999945
+   ]
+  },
+  {
+   "label": "lambda:BroadcasterFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Duration",
+   "stat": "p95",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-broadcaster"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    725.8623095807184,
+    33.2560801089898,
+    32.16500459995565,
+    28.277757864060096,
+    30.11297594894333,
+    30.148873242708557,
+    31.588943122571674
+   ]
+  },
+  {
+   "label": "lambda:BroadcasterFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Duration",
+   "stat": "p99",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-broadcaster"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    732.2534431915509,
+    42.22976112263395,
+    41.21904584942651,
+    29.8685191273517,
+    31.465149391503004,
+    66.41043349669488,
+    32.14058964738435
+   ]
+  },
+  {
+   "label": "lambda:BroadcasterFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Duration",
+   "stat": "Maximum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-broadcaster"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    733.86,
+    43.54,
+    41.31,
+    30.28,
+    32.1,
+    66.64,
+    32.28
+   ]
+  },
+  {
+   "label": "lambda:BroadcasterFn",
+   "namespace": "AWS/Lambda",
+   "metric": "IteratorAge",
+   "stat": "Maximum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-broadcaster"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    1229.0,
+    1487.0,
+    1287.0,
+    1315.0,
+    1327.0,
+    1368.0,
+    1377.0
+   ]
+  },
+  {
+   "label": "lambda:BroadcasterFn",
+   "namespace": "AWS/Lambda",
+   "metric": "IteratorAge",
+   "stat": "Average",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-broadcaster"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    920.8,
+    669.3888888888889,
+    841.4727272727273,
+    733.6181818181818,
+    666.811320754717,
+    800.327868852459,
+    829.4
+   ]
+  },
+  {
+   "label": "lambda:DashboardFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Invocations",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-dashboard"
+    }
+   ],
+   "timestamps": [],
+   "values": []
+  },
+  {
+   "label": "lambda:DashboardFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Errors",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-dashboard"
+    }
+   ],
+   "timestamps": [],
+   "values": []
+  },
+  {
+   "label": "lambda:DashboardFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Throttles",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-dashboard"
+    }
+   ],
+   "timestamps": [],
+   "values": []
+  },
+  {
+   "label": "lambda:DashboardFn",
+   "namespace": "AWS/Lambda",
+   "metric": "ConcurrentExecutions",
+   "stat": "Maximum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-dashboard"
+    }
+   ],
+   "timestamps": [],
+   "values": []
+  },
+  {
+   "label": "lambda:DashboardFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Duration",
+   "stat": "Average",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-dashboard"
+    }
+   ],
+   "timestamps": [],
+   "values": []
+  },
+  {
+   "label": "lambda:DashboardFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Duration",
+   "stat": "p95",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-dashboard"
+    }
+   ],
+   "timestamps": [],
+   "values": []
+  },
+  {
+   "label": "lambda:DashboardFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Duration",
+   "stat": "p99",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-dashboard"
+    }
+   ],
+   "timestamps": [],
+   "values": []
+  },
+  {
+   "label": "lambda:DashboardFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Duration",
+   "stat": "Maximum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-dashboard"
+    }
+   ],
+   "timestamps": [],
+   "values": []
+  },
+  {
+   "label": "lambda:PublicCatalogFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Invocations",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-public-catalog"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    36.0,
+    303.0,
+    318.0,
+    323.0,
+    296.0,
+    295.0,
+    113.0
+   ]
+  },
+  {
+   "label": "lambda:PublicCatalogFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Errors",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-public-catalog"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "lambda:PublicCatalogFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Throttles",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-public-catalog"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "lambda:PublicCatalogFn",
+   "namespace": "AWS/Lambda",
+   "metric": "ConcurrentExecutions",
+   "stat": "Maximum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-public-catalog"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    2.0,
+    2.0,
+    2.0,
+    3.0,
+    3.0,
+    3.0,
+    2.0
+   ]
+  },
+  {
+   "label": "lambda:PublicCatalogFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Duration",
+   "stat": "Average",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-public-catalog"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    31.80638888888889,
+    16.437524746864682,
+    13.443396225157237,
+    13.223715168421055,
+    13.509459458108104,
+    16.246542372203386,
+    14.942831857522117
+   ]
+  },
+  {
+   "label": "lambda:PublicCatalogFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Duration",
+   "stat": "p95",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-public-catalog"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    28.64326477431426,
+    22.94843990925027,
+    22.526234577258318,
+    22.258580914643375,
+    22.37343557004809,
+    23.161388454162456,
+    24.886756982597788
+   ]
+  },
+  {
+   "label": "lambda:PublicCatalogFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Duration",
+   "stat": "p99",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-public-catalog"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    658.3251385087179,
+    26.775475543400752,
+    23.793455730787624,
+    24.225618480122417,
+    24.780247295936757,
+    28.169477895246928,
+    40.638125959029
+   ]
+  },
+  {
+   "label": "lambda:PublicCatalogFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Duration",
+   "stat": "Maximum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-public-catalog"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    661.52,
+    697.56,
+    24.82,
+    26.57,
+    36.58,
+    688.84,
+    55.01
+   ]
+  },
+  {
+   "label": "lambda:QueuesFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Invocations",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-queues"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    11.0,
+    60.0,
+    56.0,
+    64.0,
+    57.0,
+    62.0,
+    20.0
+   ]
+  },
+  {
+   "label": "lambda:QueuesFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Errors",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-queues"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "lambda:QueuesFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Throttles",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-queues"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "lambda:QueuesFn",
+   "namespace": "AWS/Lambda",
+   "metric": "ConcurrentExecutions",
+   "stat": "Maximum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-queues"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    1.0
+   ]
+  },
+  {
+   "label": "lambda:QueuesFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Duration",
+   "stat": "Average",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-queues"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    176.01181818181817,
+    29.36066666666667,
+    30.46535714107142,
+    28.267187500000002,
+    30.501754385964908,
+    29.313387096774186,
+    28.970499999999994
+   ]
+  },
+  {
+   "label": "lambda:QueuesFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Duration",
+   "stat": "p95",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-queues"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    826.3973756249171,
+    36.00517797105891,
+    36.4987677817569,
+    33.298368879964755,
+    34.49357861909112,
+    33.70815803587403,
+    34.00394858615783
+   ]
+  },
+  {
+   "label": "lambda:QueuesFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Duration",
+   "stat": "p99",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-queues"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    837.8516980765162,
+    37.85060496556238,
+    45.982615359182255,
+    34.44033253544172,
+    46.484526044193224,
+    38.289904068450134,
+    34.288492705423195
+   ]
+  },
+  {
+   "label": "lambda:QueuesFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Duration",
+   "stat": "Maximum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-queues"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    840.74,
+    38.53,
+    46.92,
+    35.23,
+    48.16,
+    39.78,
+    34.36
+   ]
+  },
+  {
+   "label": "lambda:WsAuthorizerFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Invocations",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-ws-authorizer"
+    }
+   ],
+   "timestamps": [],
+   "values": []
+  },
+  {
+   "label": "lambda:WsAuthorizerFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Errors",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-ws-authorizer"
+    }
+   ],
+   "timestamps": [],
+   "values": []
+  },
+  {
+   "label": "lambda:WsAuthorizerFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Throttles",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-ws-authorizer"
+    }
+   ],
+   "timestamps": [],
+   "values": []
+  },
+  {
+   "label": "lambda:WsAuthorizerFn",
+   "namespace": "AWS/Lambda",
+   "metric": "ConcurrentExecutions",
+   "stat": "Maximum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-ws-authorizer"
+    }
+   ],
+   "timestamps": [],
+   "values": []
+  },
+  {
+   "label": "lambda:WsAuthorizerFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Duration",
+   "stat": "Average",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-ws-authorizer"
+    }
+   ],
+   "timestamps": [],
+   "values": []
+  },
+  {
+   "label": "lambda:WsAuthorizerFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Duration",
+   "stat": "p95",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-ws-authorizer"
+    }
+   ],
+   "timestamps": [],
+   "values": []
+  },
+  {
+   "label": "lambda:WsAuthorizerFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Duration",
+   "stat": "p99",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-ws-authorizer"
+    }
+   ],
+   "timestamps": [],
+   "values": []
+  },
+  {
+   "label": "lambda:WsAuthorizerFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Duration",
+   "stat": "Maximum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-ws-authorizer"
+    }
+   ],
+   "timestamps": [],
+   "values": []
+  },
+  {
+   "label": "lambda:WsConnectionFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Invocations",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-ws-connection"
+    }
+   ],
+   "timestamps": [],
+   "values": []
+  },
+  {
+   "label": "lambda:WsConnectionFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Errors",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-ws-connection"
+    }
+   ],
+   "timestamps": [],
+   "values": []
+  },
+  {
+   "label": "lambda:WsConnectionFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Throttles",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-ws-connection"
+    }
+   ],
+   "timestamps": [],
+   "values": []
+  },
+  {
+   "label": "lambda:WsConnectionFn",
+   "namespace": "AWS/Lambda",
+   "metric": "ConcurrentExecutions",
+   "stat": "Maximum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-ws-connection"
+    }
+   ],
+   "timestamps": [],
+   "values": []
+  },
+  {
+   "label": "lambda:WsConnectionFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Duration",
+   "stat": "Average",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-ws-connection"
+    }
+   ],
+   "timestamps": [],
+   "values": []
+  },
+  {
+   "label": "lambda:WsConnectionFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Duration",
+   "stat": "p95",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-ws-connection"
+    }
+   ],
+   "timestamps": [],
+   "values": []
+  },
+  {
+   "label": "lambda:WsConnectionFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Duration",
+   "stat": "p99",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-ws-connection"
+    }
+   ],
+   "timestamps": [],
+   "values": []
+  },
+  {
+   "label": "lambda:WsConnectionFn",
+   "namespace": "AWS/Lambda",
+   "metric": "Duration",
+   "stat": "Maximum",
+   "dimensions": [
+    {
+     "Name": "FunctionName",
+     "Value": "medicacareku-dev-ws-connection"
+    }
+   ],
+   "timestamps": [],
+   "values": []
+  },
+  {
+   "label": "ddb:ConnectionsTable",
+   "namespace": "AWS/DynamoDB",
+   "metric": "ConsumedReadCapacityUnits",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "TableName",
+     "Value": "medicacareku-dev-ConnectionsTable-CA728XK8D7U6"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:30:00+07:00",
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00"
+   ],
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "ddb:ConnectionsTable#schedule-index",
+   "namespace": "AWS/DynamoDB",
+   "metric": "ConsumedReadCapacityUnits",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "TableName",
+     "Value": "medicacareku-dev-ConnectionsTable-CA728XK8D7U6"
+    },
+    {
+     "Name": "GlobalSecondaryIndexName",
+     "Value": "schedule-index"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:30:00+07:00",
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    0.0,
+    10.0,
+    54.0,
+    55.0,
+    55.0,
+    53.0,
+    61.0,
+    20.0
+   ]
+  },
+  {
+   "label": "ddb:ConnectionsTable",
+   "namespace": "AWS/DynamoDB",
+   "metric": "ConsumedWriteCapacityUnits",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "TableName",
+     "Value": "medicacareku-dev-ConnectionsTable-CA728XK8D7U6"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:30:00+07:00",
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00"
+   ],
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "ddb:ConnectionsTable#schedule-index",
+   "namespace": "AWS/DynamoDB",
+   "metric": "ConsumedWriteCapacityUnits",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "TableName",
+     "Value": "medicacareku-dev-ConnectionsTable-CA728XK8D7U6"
+    },
+    {
+     "Name": "GlobalSecondaryIndexName",
+     "Value": "schedule-index"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:30:00+07:00",
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00"
+   ],
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "ddb:DoctorsTable",
+   "namespace": "AWS/DynamoDB",
+   "metric": "ConsumedReadCapacityUnits",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "TableName",
+     "Value": "medicacareku-dev-DoctorsTable-O2KMQZ0TU60J"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:30:00+07:00",
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00"
+   ],
+   "values": [
+    0.0,
+    0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "ddb:DoctorsTable#category-index",
+   "namespace": "AWS/DynamoDB",
+   "metric": "ConsumedReadCapacityUnits",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "TableName",
+     "Value": "medicacareku-dev-DoctorsTable-O2KMQZ0TU60J"
+    },
+    {
+     "Name": "GlobalSecondaryIndexName",
+     "Value": "category-index"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:30:00+07:00",
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    0.0,
+    25.5,
+    183.0,
+    201.0,
+    211.5,
+    190.5,
+    184.5,
+    64.5
+   ]
+  },
+  {
+   "label": "ddb:DoctorsTable",
+   "namespace": "AWS/DynamoDB",
+   "metric": "ConsumedWriteCapacityUnits",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "TableName",
+     "Value": "medicacareku-dev-DoctorsTable-O2KMQZ0TU60J"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:30:00+07:00",
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00"
+   ],
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "ddb:DoctorsTable#category-index",
+   "namespace": "AWS/DynamoDB",
+   "metric": "ConsumedWriteCapacityUnits",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "TableName",
+     "Value": "medicacareku-dev-DoctorsTable-O2KMQZ0TU60J"
+    },
+    {
+     "Name": "GlobalSecondaryIndexName",
+     "Value": "category-index"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:30:00+07:00",
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00"
+   ],
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "ddb:QueueControlTable",
+   "namespace": "AWS/DynamoDB",
+   "metric": "ConsumedReadCapacityUnits",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "TableName",
+     "Value": "medicacareku-dev-QueueControlTable-1UAX4K8TOCJWL"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:30:00+07:00",
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    0.0,
+    77.5,
+    648.5,
+    704.0,
+    716.5,
+    670.0,
+    638.0,
+    244.5
+   ]
+  },
+  {
+   "label": "ddb:QueueControlTable",
+   "namespace": "AWS/DynamoDB",
+   "metric": "ConsumedWriteCapacityUnits",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "TableName",
+     "Value": "medicacareku-dev-QueueControlTable-1UAX4K8TOCJWL"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:30:00+07:00",
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    0.0,
+    44.0,
+    188.0,
+    180.0,
+    192.0,
+    184.0,
+    204.0,
+    60.0
+   ]
+  },
+  {
+   "label": "ddb:QueueControlTable",
+   "namespace": "AWS/DynamoDB",
+   "metric": "ConsumedWriteCapacityUnits",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "TableName",
+     "Value": "medicacareku-dev-QueueControlTable-1UAX4K8TOCJWL"
+    },
+    {
+     "Name": "Source",
+     "Value": "Customer"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    44.0,
+    188.0,
+    180.0,
+    192.0,
+    184.0,
+    204.0,
+    60.0
+   ]
+  },
+  {
+   "label": "ddb:QueuesTable",
+   "namespace": "AWS/DynamoDB",
+   "metric": "ConsumedReadCapacityUnits",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "TableName",
+     "Value": "medicacareku-dev-QueuesTable-ZGCT346F2SLW"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:30:00+07:00",
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    0.0,
+    0.0,
+    19.0,
+    22.0,
+    21.0,
+    19.0,
+    21.0,
+    8.0
+   ]
+  },
+  {
+   "label": "ddb:QueuesTable#date-status-index",
+   "namespace": "AWS/DynamoDB",
+   "metric": "ConsumedReadCapacityUnits",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "TableName",
+     "Value": "medicacareku-dev-QueuesTable-ZGCT346F2SLW"
+    },
+    {
+     "Name": "GlobalSecondaryIndexName",
+     "Value": "date-status-index"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:30:00+07:00",
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    131.5
+   ]
+  },
+  {
+   "label": "ddb:QueuesTable#schedule-status-index",
+   "namespace": "AWS/DynamoDB",
+   "metric": "ConsumedReadCapacityUnits",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "TableName",
+     "Value": "medicacareku-dev-QueuesTable-ZGCT346F2SLW"
+    },
+    {
+     "Name": "GlobalSecondaryIndexName",
+     "Value": "schedule-status-index"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:30:00+07:00",
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    0.0,
+    8.0,
+    170.0,
+    179.0,
+    194.5,
+    221.5,
+    281.0,
+    136.5
+   ]
+  },
+  {
+   "label": "ddb:QueuesTable#schedule-status-index",
+   "namespace": "AWS/DynamoDB",
+   "metric": "ConsumedWriteCapacityUnits",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "TableName",
+     "Value": "medicacareku-dev-QueuesTable-ZGCT346F2SLW"
+    },
+    {
+     "Name": "GlobalSecondaryIndexName",
+     "Value": "schedule-status-index"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:30:00+07:00",
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    0.0,
+    11.0,
+    69.0,
+    81.0,
+    66.0,
+    66.0,
+    81.0,
+    25.0
+   ]
+  },
+  {
+   "label": "ddb:QueuesTable",
+   "namespace": "AWS/DynamoDB",
+   "metric": "ConsumedWriteCapacityUnits",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "TableName",
+     "Value": "medicacareku-dev-QueuesTable-ZGCT346F2SLW"
+    },
+    {
+     "Name": "Source",
+     "Value": "Customer"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    11.0,
+    58.0,
+    63.0,
+    57.0,
+    56.0,
+    66.0,
+    20.0
+   ]
+  },
+  {
+   "label": "ddb:QueuesTable#date-status-index",
+   "namespace": "AWS/DynamoDB",
+   "metric": "ConsumedWriteCapacityUnits",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "TableName",
+     "Value": "medicacareku-dev-QueuesTable-ZGCT346F2SLW"
+    },
+    {
+     "Name": "GlobalSecondaryIndexName",
+     "Value": "date-status-index"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:30:00+07:00",
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    0.0,
+    11.0,
+    69.0,
+    81.0,
+    66.0,
+    66.0,
+    81.0,
+    25.0
+   ]
+  },
+  {
+   "label": "ddb:QueuesTable",
+   "namespace": "AWS/DynamoDB",
+   "metric": "ConsumedWriteCapacityUnits",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "TableName",
+     "Value": "medicacareku-dev-QueuesTable-ZGCT346F2SLW"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:30:00+07:00",
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    0.0,
+    11.0,
+    58.0,
+    63.0,
+    57.0,
+    56.0,
+    66.0,
+    20.0
+   ]
+  },
+  {
+   "label": "ddb:SchedulesTable#doctor-index",
+   "namespace": "AWS/DynamoDB",
+   "metric": "ConsumedReadCapacityUnits",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "TableName",
+     "Value": "medicacareku-dev-SchedulesTable-ZTNPQOBRIITN"
+    },
+    {
+     "Name": "GlobalSecondaryIndexName",
+     "Value": "doctor-index"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:30:00+07:00",
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00"
+   ],
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "ddb:SchedulesTable#date-index",
+   "namespace": "AWS/DynamoDB",
+   "metric": "ConsumedReadCapacityUnits",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "TableName",
+     "Value": "medicacareku-dev-SchedulesTable-ZTNPQOBRIITN"
+    },
+    {
+     "Name": "GlobalSecondaryIndexName",
+     "Value": "date-index"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:30:00+07:00",
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    0.0,
+    7.5,
+    61.5,
+    67.0,
+    69.0,
+    64.5,
+    60.5,
+    23.0
+   ]
+  },
+  {
+   "label": "ddb:SchedulesTable",
+   "namespace": "AWS/DynamoDB",
+   "metric": "ConsumedReadCapacityUnits",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "TableName",
+     "Value": "medicacareku-dev-SchedulesTable-ZTNPQOBRIITN"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:30:00+07:00",
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    0.0,
+    7.5,
+    71.5,
+    74.5,
+    65.0,
+    59.5,
+    74.0,
+    33.0
+   ]
+  },
+  {
+   "label": "ddb:SchedulesTable#date-index",
+   "namespace": "AWS/DynamoDB",
+   "metric": "ConsumedWriteCapacityUnits",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "TableName",
+     "Value": "medicacareku-dev-SchedulesTable-ZTNPQOBRIITN"
+    },
+    {
+     "Name": "GlobalSecondaryIndexName",
+     "Value": "date-index"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:30:00+07:00",
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00"
+   ],
+   "values": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "ddb:SchedulesTable",
+   "namespace": "AWS/DynamoDB",
+   "metric": "ConsumedWriteCapacityUnits",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "TableName",
+     "Value": "medicacareku-dev-SchedulesTable-ZTNPQOBRIITN"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:30:00+07:00",
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00"
+   ],
+   "values": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "ddb:SchedulesTable#doctor-index",
+   "namespace": "AWS/DynamoDB",
+   "metric": "ConsumedWriteCapacityUnits",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "TableName",
+     "Value": "medicacareku-dev-SchedulesTable-ZTNPQOBRIITN"
+    },
+    {
+     "Name": "GlobalSecondaryIndexName",
+     "Value": "doctor-index"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:30:00+07:00",
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00"
+   ],
+   "values": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "ddb:SchedulesTable",
+   "namespace": "AWS/DynamoDB",
+   "metric": "ConsumedWriteCapacityUnits",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "TableName",
+     "Value": "medicacareku-dev-SchedulesTable-ZTNPQOBRIITN"
+    },
+    {
+     "Name": "Source",
+     "Value": "Customer"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00"
+   ],
+   "values": [
+    1.0
+   ]
+  },
+  {
+   "label": "apigw:HttpApi",
+   "namespace": "AWS/ApiGateway",
+   "metric": "Count",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "Stage",
+     "Value": "dev"
+    },
+    {
+     "Name": "ApiId",
+     "Value": "egj4urili7"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    48.0,
+    374.0,
+    392.0,
+    396.0,
+    363.0,
+    372.0,
+    139.0
+   ]
+  },
+  {
+   "label": "apigw:HttpApi",
+   "namespace": "AWS/ApiGateway",
+   "metric": "4xx",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "Stage",
+     "Value": "dev"
+    },
+    {
+     "Name": "ApiId",
+     "Value": "egj4urili7"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "apigw:HttpApi",
+   "namespace": "AWS/ApiGateway",
+   "metric": "5xx",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "Stage",
+     "Value": "dev"
+    },
+    {
+     "Name": "ApiId",
+     "Value": "egj4urili7"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "apigw:HttpApi",
+   "namespace": "AWS/ApiGateway",
+   "metric": "Latency",
+   "stat": "Average",
+   "dimensions": [
+    {
+     "Name": "Stage",
+     "Value": "dev"
+    },
+    {
+     "Name": "ApiId",
+     "Value": "egj4urili7"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    116.1875,
+    35.018716577540104,
+    26.622448979591837,
+    25.858585858585858,
+    26.168044077134986,
+    28.723118279569892,
+    32.9136690647482
+   ]
+  },
+  {
+   "label": "apigw:HttpApi",
+   "namespace": "AWS/ApiGateway",
+   "metric": "Latency",
+   "stat": "p95",
+   "dimensions": [
+    {
+     "Name": "Stage",
+     "Value": "dev"
+    },
+    {
+     "Name": "ApiId",
+     "Value": "egj4urili7"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    1070.9617869073993,
+    43.64939071842239,
+    44.23572625993461,
+    41.88960695373809,
+    42.71312533695349,
+    41.25697380220924,
+    43.18729495665856
+   ]
+  },
+  {
+   "label": "apigw:HttpApi",
+   "namespace": "AWS/ApiGateway",
+   "metric": "Latency",
+   "stat": "p99",
+   "dimensions": [
+    {
+     "Name": "Stage",
+     "Value": "dev"
+    },
+    {
+     "Name": "ApiId",
+     "Value": "egj4urili7"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    1136.8926062137787,
+    74.71932334047433,
+    63.3008669585648,
+    47.51357139794643,
+    48.79862978157148,
+    47.13768884758178,
+    63.84619202217502
+   ]
+  },
+  {
+   "label": "apigw:HttpApi",
+   "namespace": "AWS/ApiGateway",
+   "metric": "IntegrationLatency",
+   "stat": "Average",
+   "dimensions": [
+    {
+     "Name": "Stage",
+     "Value": "dev"
+    },
+    {
+     "Name": "ApiId",
+     "Value": "egj4urili7"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    114.35416666666667,
+    34.00534759358289,
+    25.790816326530614,
+    25.38131313131313,
+    25.87878787878788,
+    28.282258064516128,
+    32.66187050359712
+   ]
+  },
+  {
+   "label": "apigw:HttpApi",
+   "namespace": "AWS/ApiGateway",
+   "metric": "IntegrationLatency",
+   "stat": "p95",
+   "dimensions": [
+    {
+     "Name": "Stage",
+     "Value": "dev"
+    },
+    {
+     "Name": "ApiId",
+     "Value": "egj4urili7"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    1011.8332401349992,
+    42.28444398459149,
+    42.31132010864194,
+    40.851712777440234,
+    41.992154399695316,
+    40.77493795707013,
+    43.18729495665856
+   ]
+  },
+  {
+   "label": "apigw:HttpApi",
+   "namespace": "AWS/ApiGateway",
+   "metric": "IntegrationLatency",
+   "stat": "p99",
+   "dimensions": [
+    {
+     "Name": "Stage",
+     "Value": "dev"
+    },
+    {
+     "Name": "ApiId",
+     "Value": "egj4urili7"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    1128.4342483801056,
+    51.03430321731732,
+    49.062899805303246,
+    45.285873036801995,
+    46.06436121535749,
+    45.66366061090152,
+    63.84619202217502
+   ]
+  },
+  {
+   "label": "logs:AdminMasterLogs",
+   "namespace": "AWS/Logs",
+   "metric": "IncomingBytes",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "LogGroupName",
+     "Value": "/aws/lambda/medicacareku-dev-admin-master"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00"
+   ],
+   "values": [
+    765.0
+   ]
+  },
+  {
+   "label": "logs:AdminQueuesLogs",
+   "namespace": "AWS/Logs",
+   "metric": "IncomingBytes",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "LogGroupName",
+     "Value": "/aws/lambda/medicacareku-dev-admin-queues"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    6520.0,
+    8253.0,
+    4950.0,
+    6578.0,
+    8787.0,
+    3280.0
+   ]
+  },
+  {
+   "label": "logs:ApiAccessLogs",
+   "namespace": "AWS/Logs",
+   "metric": "IncomingBytes",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "LogGroupName",
+     "Value": "/aws/apigateway/medicacareku-dev-http"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00",
+    "2026-12-08T13:38:00+07:00"
+   ],
+   "values": [
+    38414.0,
+    70559.0,
+    73300.0,
+    70536.0,
+    68603.0,
+    53892.0,
+    6082.0
+   ]
+  },
+  {
+   "label": "logs:BroadcasterLogs",
+   "namespace": "AWS/Logs",
+   "metric": "IncomingBytes",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "LogGroupName",
+     "Value": "/aws/lambda/medicacareku-dev-broadcaster"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    917.0,
+    21428.0,
+    15053.0,
+    21520.0,
+    18798.0,
+    20843.0,
+    7177.0
+   ]
+  },
+  {
+   "label": "logs:DashboardLogs",
+   "namespace": "AWS/Logs",
+   "metric": "IncomingBytes",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "LogGroupName",
+     "Value": "/aws/lambda/medicacareku-dev-dashboard"
+    }
+   ],
+   "timestamps": [],
+   "values": []
+  },
+  {
+   "label": "logs:PublicCatalogLogs",
+   "namespace": "AWS/Logs",
+   "metric": "IncomingBytes",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "LogGroupName",
+     "Value": "/aws/lambda/medicacareku-dev-public-catalog"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    11800.0,
+    148265.0,
+    168935.0,
+    171840.0,
+    165901.0,
+    154220.0,
+    65971.0
+   ]
+  },
+  {
+   "label": "logs:QueuesLogs",
+   "namespace": "AWS/Logs",
+   "metric": "IncomingBytes",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "LogGroupName",
+     "Value": "/aws/lambda/medicacareku-dev-queues"
+    }
+   ],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    4644.0,
+    27216.0,
+    30942.0,
+    35622.0,
+    28296.0,
+    33489.0,
+    13122.0
+   ]
+  },
+  {
+   "label": "logs:WsAuthorizerLogs",
+   "namespace": "AWS/Logs",
+   "metric": "IncomingBytes",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "LogGroupName",
+     "Value": "/aws/lambda/medicacareku-dev-ws-authorizer"
+    }
+   ],
+   "timestamps": [],
+   "values": []
+  },
+  {
+   "label": "logs:WsConnectionLogs",
+   "namespace": "AWS/Logs",
+   "metric": "IncomingBytes",
+   "stat": "Sum",
+   "dimensions": [
+    {
+     "Name": "LogGroupName",
+     "Value": "/aws/lambda/medicacareku-dev-ws-connection"
+    }
+   ],
+   "timestamps": [],
+   "values": []
+  },
+  {
+   "label": "account",
+   "namespace": "AWS/Lambda",
+   "metric": "ConcurrentExecutions",
+   "stat": "Maximum",
+   "dimensions": [],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    3.0,
+    3.0,
+    3.0,
+    4.0,
+    3.0,
+    3.0,
+    2.0
+   ]
+  },
+  {
+   "label": "account",
+   "namespace": "AWS/Lambda",
+   "metric": "UnreservedConcurrentExecutions",
+   "stat": "Maximum",
+   "dimensions": [],
+   "timestamps": [
+    "2026-12-08T13:31:00+07:00",
+    "2026-12-08T13:32:00+07:00",
+    "2026-12-08T13:33:00+07:00",
+    "2026-12-08T13:34:00+07:00",
+    "2026-12-08T13:35:00+07:00",
+    "2026-12-08T13:36:00+07:00",
+    "2026-12-08T13:37:00+07:00"
+   ],
+   "values": [
+    3.0,
+    3.0,
+    3.0,
+    4.0,
+    3.0,
+    3.0,
+    2.0
+   ]
+  }
+ ]
+}
