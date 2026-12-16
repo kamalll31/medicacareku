@@ -38,6 +38,12 @@ from utils.errors import Unauthorized  # noqa: E402
 
 GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 
+CORS_HEADERS = {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Ticket-Token, Idempotency-Key",
+}
+
 
 def _verify_local(token, **kw):  # pengganti verifikasi RS256: hanya token "local-admin"
     if token == "local-admin":
@@ -171,8 +177,17 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("content-type", "application/json")
         self.send_header("content-length", str(len(data)))
+        for k, v in CORS_HEADERS.items():
+            self.send_header(k, v)
         self.end_headers()
         self.wfile.write(data)
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        for k, v in CORS_HEADERS.items():
+            self.send_header(k, v)
+        self.send_header("Access-Control-Max-Age", "86400")
+        self.end_headers()
 
     def do_GET(self):
         if self.headers.get("upgrade", "").lower() == "websocket":

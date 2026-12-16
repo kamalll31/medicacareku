@@ -1,0 +1,28 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Pasien (Android Emulator - Local)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main_patient.dart",
+      "args": [
+        "--dart-define=API_BASE_URL=http://10.0.2.2:8080",
+        "--dart-define=WS_URL=ws://10.0.2.2:8080",
+        "--dart-define=USE_LOCAL_EMULATOR=true"
+      ]
+    },
+    {
+      "name": "Admin (Chrome Web - Local)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main_admin.dart",
+      "deviceId": "chrome",
+      "args": [
+        "--dart-define=API_BASE_URL=http://127.0.0.1:8080",
+        "--dart-define=WS_URL=ws://127.0.0.1:8080",
+        "--dart-define=USE_LOCAL_EMULATOR=true"
+      ]
+    }
+  ]
+}
