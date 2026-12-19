@@ -31,7 +31,7 @@
     "per_gb_ingested": 0.67
   },
   "always_on_reference": {
-    "monthly_usd": null,
+    "monthly_usd": 50,
     "description": "Biaya bulanan server selalu aktif yang memadai (mis. 1 instance + penyimpanan), dari AWS Pricing Calculator. MODEL, bukan deployment."
   },
   "location": "Asia Pacific (Sydney)",

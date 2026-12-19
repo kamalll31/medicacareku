@@ -1,0 +1,26 @@
+﻿{
+  "per_ticket_usd": 0.00015855,
+  "http_per_ticket_usd": 3.96e-05,
+  "ws_per_ticket_usd": 0.00011895,
+  "ws_messages_per_ticket": 84,
+  "always_on_monthly_usd": 50.0,
+  "break_even_tickets_per_day": 10511.9,
+  "rows": [
+    {
+      "tickets_per_day": 100,
+      "monthly_usd": 0.4756,
+      "cheaper_than_always_on": true
+    },
+    {
+      "tickets_per_day": 1000,
+      "monthly_usd": 4.7565,
+      "cheaper_than_always_on": true
+    },
+    {
+      "tickets_per_day": 10000,
+      "monthly_usd": 47.565,
+      "cheaper_than_always_on": true
+    }
+  ],
+  "note": "Model analitik. Tidak memasukkan biaya tetap serverless (mis. log, Cognito) maupun biaya operasional server selalu aktif."
+}
