@@ -1,0 +1,20 @@
+{
+  "run_id": "E3-poll5-50c-r3-1215231646",
+  "experiment": "E3",
+  "mode": "poll5",
+  "clients": 50,
+  "rep": 3,
+  "api": "https://mm1v9ksyy4.execute-api.ap-southeast-2.amazonaws.com/dev",
+  "schedule": {
+    "scheduleId": "SCH-5a9c5f0eab1f495f",
+    "doctorId": "DOC-74f9158b01cf4744",
+    "serviceDate": "2026-12-16",
+    "quota": 1000
+  },
+  "region": "ap-southeast-2",
+  "stack": null,
+  "started_epoch": 1797351514,
+  "ended_epoch": 1797351656,
+  "started_at": "2026-12-15T16:18:34+00:00",
+  "ended_at": "2026-12-15T16:20:56+00:00"
+}

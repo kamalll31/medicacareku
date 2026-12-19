@@ -1,0 +1,53 @@
+{
+  "run_id": "E3-poll10-20c-r3-1215225205",
+  "mode": "poll10",
+  "clients": 20,
+  "cycles": 3,
+  "gap_s": 10.0,
+  "poll_interval_s": 10.0,
+  "schedule": {
+    "scheduleId": "SCH-eeea93885bf14e20",
+    "doctorId": "DOC-74f9158b01cf4744",
+    "serviceDate": "2026-12-16",
+    "quota": 1000
+  },
+  "latency_ms": {
+    "progress_call": {
+      "n": 60,
+      "mean": 5187.0,
+      "min": 761.3,
+      "p50": 4810.6,
+      "p90": 9186.6,
+      "p95": 9705.6,
+      "p99": 10536.1,
+      "max": 10536.1
+    },
+    "owner_ticket": {
+      "n": 9,
+      "mean": 3676.1,
+      "min": 824.6,
+      "p50": 3051.4,
+      "p90": 7125.1,
+      "p95": 7125.1,
+      "p99": 7125.1,
+      "max": 7125.1
+    }
+  },
+  "missed": {
+    "progress_call": 0,
+    "owner_ticket": 0
+  },
+  "counts": {
+    "admin_actions": 9,
+    "admin_failures": 0,
+    "connection_minutes": 0.0,
+    "http_requests": 474,
+    "non_200": 0,
+    "throttled": 0,
+    "requests_per_client_per_min": 12.25
+  },
+  "window": {
+    "start_epoch": 1797349951,
+    "end_epoch": 1797350067
+  }
+}

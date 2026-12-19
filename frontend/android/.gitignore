@@ -12,3 +12,8 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+
+# Pengecualian: commit Gradle wrapper untuk reproducibility
+!gradle-wrapper.jar
+!/gradlew
+!/gradlew.bat

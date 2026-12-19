@@ -1,0 +1,104 @@
+{
+  "run_id": "E1-full-journey-10vu-m512-x86_64-r3-1215134815",
+  "experiment": "E1",
+  "script": "full-journey",
+  "mode": "vus",
+  "vus": 10,
+  "rate_steps": "5,10,20,40",
+  "memory": "512",
+  "arch": "x86_64",
+  "lambda_quota": "10",
+  "rep": 3,
+  "quota": 100000,
+  "mix": "catalog:50,progress:20,book:20,view:5,admin:5",
+  "think": [
+    "1",
+    "3"
+  ],
+  "ramp": "30s",
+  "steady": "60s",
+  "api": "https://qelua5yob8.execute-api.ap-southeast-2.amazonaws.com/dev",
+  "schedule": {
+    "scheduleId": "SCH-524252424e3d4b35",
+    "doctorId": "DOC-e96f1a33beeb4418",
+    "serviceDate": "2027-02-18",
+    "quota": 100000
+  },
+  "region": "ap-southeast-2",
+  "stack": "medicacareku-dev",
+  "lambda_config": [
+    {
+      "logical": "AdminMasterFn",
+      "function": "medicacareku-dev-admin-master",
+      "memory_mb": 512,
+      "arch": "x86_64",
+      "runtime": "python3.12",
+      "last_update": "Successful"
+    },
+    {
+      "logical": "AdminQueuesFn",
+      "function": "medicacareku-dev-admin-queues",
+      "memory_mb": 512,
+      "arch": "x86_64",
+      "runtime": "python3.12",
+      "last_update": "Successful"
+    },
+    {
+      "logical": "BroadcasterFn",
+      "function": "medicacareku-dev-broadcaster",
+      "memory_mb": 512,
+      "arch": "x86_64",
+      "runtime": "python3.12",
+      "last_update": "Successful"
+    },
+    {
+      "logical": "DashboardFn",
+      "function": "medicacareku-dev-dashboard",
+      "memory_mb": 512,
+      "arch": "x86_64",
+      "runtime": "python3.12",
+      "last_update": "Successful"
+    },
+    {
+      "logical": "PublicCatalogFn",
+      "function": "medicacareku-dev-public-catalog",
+      "memory_mb": 512,
+      "arch": "x86_64",
+      "runtime": "python3.12",
+      "last_update": "Successful"
+    },
+    {
+      "logical": "QueuesFn",
+      "function": "medicacareku-dev-queues",
+      "memory_mb": 512,
+      "arch": "x86_64",
+      "runtime": "python3.12",
+      "last_update": "Successful"
+    },
+    {
+      "logical": "WsAuthorizerFn",
+      "function": "medicacareku-dev-ws-authorizer",
+      "memory_mb": 512,
+      "arch": "x86_64",
+      "runtime": "python3.12",
+      "last_update": "Successful"
+    },
+    {
+      "logical": "WsConnectionFn",
+      "function": "medicacareku-dev-ws-connection",
+      "memory_mb": 512,
+      "arch": "x86_64",
+      "runtime": "python3.12",
+      "last_update": "Successful"
+    }
+  ],
+  "k6_version": "k6.exe v2.4.0 (commit/dd9395906d, go1.26.11, windows/amd64)",
+  "k6_exit_code": 0,
+  "git_commit": "079fb30",
+  "started_at": "2026-12-15T13:48:38+00:00",
+  "ended_at": "2026-12-15T13:50:40+00:00",
+  "started_epoch": 1797342518,
+  "ended_epoch": 1797342640,
+  "duration_s": 122.0,
+  "integrity_ok": true
+}

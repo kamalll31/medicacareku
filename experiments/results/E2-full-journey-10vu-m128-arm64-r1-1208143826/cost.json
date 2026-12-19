@@ -1,0 +1,60 @@
+{
+  "components_usd": {
+    "lambda_requests": 0.0004478,
+    "lambda_duration": 0.0006319,
+    "apigw_http": 0.00249486,
+    "apigw_ws_messages": 0.0,
+    "apigw_ws_connection": 0.0,
+    "dynamodb_read": 0.00187238,
+    "dynamodb_write": 0.00150946,
+    "cloudwatch_logs": 0.00092572
+  },
+  "total_usd": 0.00788212,
+  "lambda_gb_seconds": 47.3923,
+  "per_function": {
+    "AdminMasterFn": {
+      "gb_seconds": 0.7833,
+      "arch": "arm64",
+      "usd": 1.044338555e-05
+    },
+    "AdminQueuesFn": {
+      "gb_seconds": 2.855,
+      "arch": "arm64",
+      "usd": 3.8066857e-05
+    },
+    "BroadcasterFn": {
+      "gb_seconds": 5.7651,
+      "arch": "arm64",
+      "usd": 7.6868717675e-05
+    },
+    "PublicCatalogFn": {
+      "gb_seconds": 27.499,
+      "arch": "arm64",
+      "usd": 0.0003666551666
+    },
+    "QueuesFn": {
+      "gb_seconds": 10.4899,
+      "arch": "arm64",
+      "usd": 0.00013986569932499998
+    }
+  },
+  "assumptions": {
+    "add_init_ms_to_billed": false,
+    "ws_connection_minutes": 0.0,
+    "pricing": "harga daftar; tanpa free tier/kredit",
+    "prices_captured_at": "2026-12-08"
+  },
+  "k6": {
+    "requests": 1930,
+    "failed": 4,
+    "successful": 1926
+  },
+  "usd_per_1000_successful_requests": 0.00409248,
+  "share_pct": {
+    "lambda_duration": 8.0,
+    "lambda_requests": 5.7,
+    "apigw": 31.7,
+    "dynamodb": 42.9,
+    "logs": 11.7
+  }
+}

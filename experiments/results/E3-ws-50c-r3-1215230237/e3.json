@@ -1,0 +1,51 @@
+{
+  "run_id": "E3-ws-50c-r3-1215230237",
+  "mode": "ws",
+  "clients": 50,
+  "cycles": 3,
+  "gap_s": 10.0,
+  "poll_interval_s": null,
+  "schedule": {
+    "scheduleId": "SCH-f75f52ce3ef645d2",
+    "doctorId": "DOC-74f9158b01cf4744",
+    "serviceDate": "2026-12-16",
+    "quota": 1000
+  },
+  "latency_ms": {
+    "progress_call": {
+      "n": 150,
+      "mean": 1223.8,
+      "min": 964.5,
+      "p50": 1239.5,
+      "p90": 1391.9,
+      "p95": 1433.8,
+      "p99": 1452.7,
+      "max": 1454.5
+    },
+    "owner_ticket": {
+      "n": 9,
+      "mean": 892.1,
+      "min": 638.5,
+      "p50": 965.6,
+      "p90": 1039.4,
+      "p95": 1039.4,
+      "p99": 1039.4,
+      "max": 1039.4
+    }
+  },
+  "missed": {
+    "progress_call": 0,
+    "owner_ticket": 0
+  },
+  "counts": {
+    "admin_actions": 9,
+    "admin_failures": 0,
+    "connection_minutes": 104.089,
+    "messages_received": 459,
+    "messages_per_client": 9.2
+  },
+  "window": {
+    "start_epoch": 1797350616,
+    "end_epoch": 1797350756
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "tickets": 301,
+  "duplicate_numbers": 0,
+  "last_issued": 301,
+  "gaps": 0,
+  "over_quota": false,
+  "max_number": 301,
+  "by_status": {
+    "CALLED": 31,
+    "BOOKED": 270
+  },
+  "ok": true
+}

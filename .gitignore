@@ -1,12 +1,74 @@
+# ==============================================================
+# Python
+# ==============================================================
 __pycache__/
 *.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.venv/
+venv/
+.env
+.env.*
+
+# ==============================================================
+# AWS SAM
+# ==============================================================
 .aws-sam/
 samconfig.toml
-.env
-experiments/results/*.json
-experiments/results/*/
-!experiments/results/.gitkeep
 
-.venv/
+# ==============================================================
+# Flutter / Dart
+# ==============================================================
+frontend/.dart_tool/
+frontend/.packages
+frontend/.flutter-plugins
+frontend/.flutter-plugins-dependencies
+frontend/build/
+frontend/.pub/
+frontend/.pub-cache/
 
-.venv/
+# ==============================================================
+# Android
+# ==============================================================
+frontend/android/.gradle/
+frontend/android/.kotlin/
+frontend/android/.cxx/
+frontend/android/local.properties
+frontend/android/key.properties
+frontend/android/captures/
+frontend/android/app/.cxx/
+frontend/android/app/debug/
+frontend/android/app/profile/
+frontend/android/app/release/
+*.jks
+*.keystore
+# Tambahan: Android build/CMake directories
+frontend/android/build/
+frontend/android/app/build/
+frontend/android/.cxx/
+frontend/android/app/.cxx/
+
+# ==============================================================
+# IDE
+# ==============================================================
+.idea/
+*.iml
+frontend/.idea/
+frontend/*.iml
+.vscode/*
+!.vscode/launch.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/extensions.json
+frontend/.vscode/*
+!frontend/.vscode/launch.json
+
+# ==============================================================
+# OS
+# ==============================================================
+.DS_Store
+Thumbs.db
+*.local

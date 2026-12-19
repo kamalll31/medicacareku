@@ -1,0 +1,20 @@
+{
+  "run_id": "E3-ws-20c-r2-1215223300",
+  "experiment": "E3",
+  "mode": "ws",
+  "clients": 20,
+  "rep": 2,
+  "api": "https://mm1v9ksyy4.execute-api.ap-southeast-2.amazonaws.com/dev",
+  "schedule": {
+    "scheduleId": "SCH-bed05855d5924843",
+    "doctorId": "DOC-74f9158b01cf4744",
+    "serviceDate": "2026-12-16",
+    "quota": 1000
+  },
+  "region": "ap-southeast-2",
+  "stack": null,
+  "started_epoch": 1797348814,
+  "ended_epoch": 1797348933,
+  "started_at": "2026-12-15T15:33:34+00:00",
+  "ended_at": "2026-12-15T15:35:33+00:00"
+}
