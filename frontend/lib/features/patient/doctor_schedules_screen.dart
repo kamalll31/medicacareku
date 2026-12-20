@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/errors/api_exception.dart';
+import '../../models/schedule.dart';
 import '../../providers/live_queue_provider.dart';
-import '../../services/api_service.dart';
 import 'book_ticket_screen.dart';
 
 class DoctorSchedulesScreen extends ConsumerStatefulWidget {
@@ -26,7 +26,8 @@ class DoctorSchedulesScreen extends ConsumerStatefulWidget {
 class _DoctorSchedulesScreenState extends ConsumerState<DoctorSchedulesScreen> {
   bool _isLoading = true;
   String? _errorMessage;
-  JsonList _schedules = const [];
+  List<Schedule> _schedules = const [];
+  int _requestId = 0;
 
   @override
   void initState() {
@@ -34,41 +35,43 @@ class _DoctorSchedulesScreenState extends ConsumerState<DoctorSchedulesScreen> {
     _fetchSchedules();
   }
 
-  Future<void> _fetchSchedules() async {
-    setState(() {
-      _isLoading = true;
-      _errorMessage = null;
-    });
+  Future<void> _fetchSchedules({bool showLoader = true}) async {
+    final reqId = ++_requestId;
+    if (showLoader || _schedules.isEmpty) {
+      setState(() {
+        _isLoading = true;
+        _errorMessage = null;
+      });
+    } else {
+      setState(() {
+        _errorMessage = null;
+      });
+    }
 
     try {
       final list = await ref
           .read(apiServiceProvider)
-          .getSchedules(doctorId: widget.doctorId);
-      if (!mounted) return;
+          .fetchSchedules(doctorId: widget.doctorId);
+      if (!mounted || reqId != _requestId) return;
       setState(() {
         _schedules = list;
         _isLoading = false;
       });
     } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _isLoading = false;
-        _errorMessage = e is ApiException ? e.message : e.toString();
-      });
+      if (!mounted || reqId != _requestId) return;
+      final message = e is ApiException ? e.message : e.toString();
+      if (_schedules.isNotEmpty && !showLoader) {
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message)),
+        );
+      } else {
+        setState(() {
+          _isLoading = false;
+          _errorMessage = message;
+        });
+      }
     }
-  }
-
-  int _resolveRemainingQuota(JsonMap schedule) {
-    final explicitRemaining = schedule['remainingQuota'];
-    if (explicitRemaining is num) {
-      return explicitRemaining.toInt();
-    }
-    final quota = (schedule['quota'] as num?)?.toInt() ?? 0;
-    final used = (schedule['issuedCount'] as num?)?.toInt() ??
-        (schedule['bookedCount'] as num?)?.toInt() ??
-        0;
-    final remaining = quota - used;
-    return remaining < 0 ? 0 : remaining;
   }
 
   @override
@@ -78,7 +81,7 @@ class _DoctorSchedulesScreenState extends ConsumerState<DoctorSchedulesScreen> {
         title: const Text('Jadwal Praktik'),
         actions: [
           IconButton(
-            onPressed: _fetchSchedules,
+            onPressed: _isLoading ? null : () => _fetchSchedules(),
             icon: const Icon(Icons.refresh),
             tooltip: 'Muat Ulang Jadwal',
           ),
@@ -125,7 +128,7 @@ class _DoctorSchedulesScreenState extends ConsumerState<DoctorSchedulesScreen> {
               Text(_errorMessage!, textAlign: TextAlign.center),
               const SizedBox(height: 16),
               FilledButton(
-                onPressed: _fetchSchedules,
+                onPressed: () => _fetchSchedules(),
                 child: const Text('Coba Lagi'),
               ),
             ],
@@ -136,8 +139,9 @@ class _DoctorSchedulesScreenState extends ConsumerState<DoctorSchedulesScreen> {
 
     if (_schedules.isEmpty) {
       return RefreshIndicator(
-        onRefresh: _fetchSchedules,
+        onRefresh: () => _fetchSchedules(showLoader: false),
         child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(24),
           children: const [
             SizedBox(height: 60),
@@ -154,25 +158,22 @@ class _DoctorSchedulesScreenState extends ConsumerState<DoctorSchedulesScreen> {
     }
 
     return RefreshIndicator(
-      onRefresh: _fetchSchedules,
+      onRefresh: () => _fetchSchedules(showLoader: false),
       child: ListView.separated(
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16),
         itemCount: _schedules.length,
         separatorBuilder: (_, __) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
           final schedule = _schedules[index];
-          final scheduleId =
-              (schedule['scheduleId'] ?? schedule['id'] ?? '').toString();
-          final serviceDate = (schedule['serviceDate'] ?? '-').toString();
-          final startTime = (schedule['startTime'] ?? '--:--').toString();
-          final endTime = (schedule['endTime'] ?? '--:--').toString();
-          final status =
-              (schedule['status'] ?? 'OPEN').toString().toUpperCase();
-          final quota = (schedule['quota'] as num?)?.toInt() ?? 0;
-          final remaining = _resolveRemainingQuota(schedule);
-
+          final serviceDate =
+              schedule.serviceDate.isEmpty ? '-' : schedule.serviceDate;
+          final startTime =
+              schedule.startTime.isEmpty ? '--:--' : schedule.startTime;
+          final endTime =
+              schedule.endTime.isEmpty ? '--:--' : schedule.endTime;
           final isAvailable =
-              scheduleId.isNotEmpty && status == 'OPEN' && remaining > 0;
+              schedule.scheduleId.isNotEmpty && schedule.isOpen;
 
           return Card(
             child: Padding(
@@ -181,23 +182,27 @@ class _DoctorSchedulesScreenState extends ConsumerState<DoctorSchedulesScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        children: [
-                          const Icon(Icons.calendar_today, size: 18),
-                          const SizedBox(width: 8),
-                          Text(
-                            serviceDate,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
+                      Expanded(
+                        child: Row(
+                          children: [
+                            const Icon(Icons.calendar_today, size: 18),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                serviceDate,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                ),
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
+                      const SizedBox(width: 8),
                       Chip(
-                        label: Text(isAvailable ? 'TERSEDIA' : status),
+                        label: Text(isAvailable ? 'TERSEDIA' : schedule.status),
                         backgroundColor: isAvailable
                             ? Colors.green.shade100
                             : Colors.grey.shade300,
@@ -208,10 +213,12 @@ class _DoctorSchedulesScreenState extends ConsumerState<DoctorSchedulesScreen> {
                   Text('Jam Praktik: $startTime - $endTime WIB'),
                   const SizedBox(height: 4),
                   Text(
-                    'Sisa Kuota: $remaining dari $quota tiket',
+                    'Sisa Kuota: ${schedule.remainingQuota} dari ${schedule.quota} tiket',
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
-                      color: remaining > 0 ? Colors.teal.shade800 : Colors.red,
+                      color: schedule.remainingQuota > 0
+                          ? Colors.teal.shade800
+                          : Colors.red,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -223,7 +230,7 @@ class _DoctorSchedulesScreenState extends ConsumerState<DoctorSchedulesScreen> {
                               Navigator.of(context).push(
                                 MaterialPageRoute(
                                   builder: (_) => BookTicketScreen(
-                                    scheduleId: scheduleId,
+                                    scheduleId: schedule.scheduleId,
                                     doctorName: widget.doctorName,
                                     serviceCategory: widget.serviceCategory,
                                     serviceDate: serviceDate,

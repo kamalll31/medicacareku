@@ -1,10 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/errors/api_exception.dart';
+import '../../models/doctor.dart';
 import '../../providers/live_queue_provider.dart';
-import '../../services/api_service.dart';
 import 'doctor_schedules_screen.dart';
+import 'ticket_history_screen.dart';
 
 class DoctorListScreen extends ConsumerStatefulWidget {
   const DoctorListScreen({super.key});
@@ -21,16 +24,11 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
     'Layanan Kulit / Skincare': 'KULIT',
   };
 
-  static const Map<String, String> _labelByCode = {
-    'UMUM': 'Dokter Umum',
-    'GIGI': 'Dokter Gigi',
-    'KULIT': 'Layanan Kulit / Skincare',
-  };
-
   String _selectedLabel = 'Semua';
   bool _isLoading = true;
   String? _errorMessage;
-  JsonList _doctors = const [];
+  List<Doctor> _doctors = const [];
+  int _requestId = 0;
 
   @override
   void initState() {
@@ -38,59 +36,58 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
     _fetchDoctors();
   }
 
-  Future<void> _fetchDoctors() async {
-    setState(() {
-      _isLoading = true;
-      _errorMessage = null;
-    });
+  Future<void> _fetchDoctors({bool showLoader = true}) async {
+    final reqId = ++_requestId;
+    if (showLoader || _doctors.isEmpty) {
+      setState(() {
+        _isLoading = true;
+        _errorMessage = null;
+      });
+    } else {
+      setState(() {
+        _errorMessage = null;
+      });
+    }
 
     try {
-      final list = await ref.read(apiServiceProvider).getDoctors();
-      if (!mounted) return;
+      final list = await ref.read(apiServiceProvider).fetchDoctors();
+      if (!mounted || reqId != _requestId) return;
       setState(() {
         _doctors = list;
         _isLoading = false;
       });
+
+      // Retry restore tiket hanya setelah fetchDoctors sukses (jaringan pulih).
+      final queueState = ref.read(patientQueueProvider);
+      if (!queueState.hasActiveTicket && !queueState.isLoading) {
+        unawaited(ref.read(patientQueueProvider.notifier).restoreSavedTicket());
+      }
     } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _isLoading = false;
-        _errorMessage = e is ApiException ? e.message : e.toString();
-      });
-    }
-
-    // Retry restore tiket tersimpan — penting setelah jaringan pulih.
-    // Jika SharedPreferences masih menyimpan tiket aktif, restore akan
-    // memulihkan state sehingga PatientShell berpindah ke ActiveTicketScreen.
-    if (!mounted) return;
-    final queueState = ref.read(patientQueueProvider);
-    if (!queueState.hasActiveTicket && !queueState.isLoading) {
-      // fire-and-forget; state provider akan berubah -> PatientShell rebuild
-      ref.read(patientQueueProvider.notifier).restoreSavedTicket();
+      if (!mounted || reqId != _requestId) return;
+      final message = e is ApiException ? e.message : e.toString();
+      if (_doctors.isNotEmpty && !showLoader) {
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message)),
+        );
+      } else {
+        setState(() {
+          _isLoading = false;
+          _errorMessage = message;
+        });
+      }
     }
   }
 
-  String _formatCategory(String raw) {
-    final upper = raw.trim().toUpperCase();
-    return _labelByCode[upper] ?? raw;
-  }
-
-  JsonList get _filteredDoctors {
-    final activeOnly = _doctors.where((doc) {
-      final isActive = doc['isActive'];
-      return isActive == null || isActive == true;
-    }).toList();
-
+  List<Doctor> get _filteredDoctors {
+    final activeOnly = _doctors.where((doc) => doc.isActive).toList();
     final targetCode = _filterCodeByLabel[_selectedLabel] ?? 'ALL';
     if (targetCode == 'ALL') {
       return activeOnly;
     }
 
     return activeOnly.where((doc) {
-      final rawCat = (doc['serviceCategory'] ?? doc['category'] ?? '')
-          .toString()
-          .trim()
-          .toUpperCase();
+      final rawCat = doc.serviceCategory.trim().toUpperCase();
       return rawCat == targetCode || rawCat == _selectedLabel.toUpperCase();
     }).toList();
   }
@@ -105,7 +102,18 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
         title: const Text('MedicaCareku — Pilih Dokter'),
         actions: [
           IconButton(
-            onPressed: _fetchDoctors,
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const TicketHistoryScreen(),
+                ),
+              );
+            },
+            icon: const Icon(Icons.history),
+            tooltip: 'Riwayat Tiket',
+          ),
+          IconButton(
+            onPressed: _isLoading ? null : () => _fetchDoctors(),
             icon: const Icon(Icons.refresh),
             tooltip: 'Muat Ulang Daftar Dokter',
           ),
@@ -144,7 +152,7 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
     );
   }
 
-  Widget _buildBody(BuildContext context, JsonList doctors) {
+  Widget _buildBody(BuildContext context, List<Doctor> doctors) {
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -164,7 +172,7 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
               ),
               const SizedBox(height: 16),
               FilledButton.icon(
-                onPressed: _fetchDoctors,
+                onPressed: () => _fetchDoctors(),
                 icon: const Icon(Icons.refresh),
                 label: const Text('Coba Lagi'),
               ),
@@ -176,8 +184,9 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
 
     if (doctors.isEmpty) {
       return RefreshIndicator(
-        onRefresh: _fetchDoctors,
+        onRefresh: () => _fetchDoctors(showLoader: false),
         child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(24),
           children: const [
             SizedBox(height: 60),
@@ -200,21 +209,16 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
     }
 
     return RefreshIndicator(
-      onRefresh: _fetchDoctors,
+      onRefresh: () => _fetchDoctors(showLoader: false),
       child: ListView.separated(
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16),
         itemCount: doctors.length,
         separatorBuilder: (_, __) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
           final doctor = doctors[index];
-          final doctorId =
-              (doctor['doctorId'] ?? doctor['id'] ?? '').toString();
-          final name = (doctor['name'] ?? 'Dokter Klinik').toString();
-          final rawCat =
-              (doctor['serviceCategory'] ?? doctor['category'] ?? 'UMUM')
-                  .toString();
-          final categoryLabel = _formatCategory(rawCat);
-          final description = (doctor['description'] ?? '').toString();
+          final name = doctor.name.isEmpty ? 'Dokter Klinik' : doctor.name;
+          final categoryLabel = doctor.categoryLabel;
 
           return Card(
             child: ListTile(
@@ -234,22 +238,22 @@ class _DoctorListScreenState extends ConsumerState<DoctorListScreen> {
                   Chip(
                     label: Text(categoryLabel),
                     visualDensity: VisualDensity.compact,
-                    padding: EdgeInsets.zero,
+                    labelPadding: const EdgeInsets.symmetric(horizontal: 6),
                   ),
-                  if (description.isNotEmpty) ...[
+                  if (doctor.description.isNotEmpty) ...[
                     const SizedBox(height: 4),
-                    Text(description),
+                    Text(doctor.description),
                   ],
                 ],
               ),
               trailing: const Icon(Icons.chevron_right),
-              onTap: doctorId.isEmpty
+              onTap: doctor.doctorId.isEmpty
                   ? null
                   : () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (_) => DoctorSchedulesScreen(
-                            doctorId: doctorId,
+                            doctorId: doctor.doctorId,
                             doctorName: name,
                             serviceCategory: categoryLabel,
                           ),

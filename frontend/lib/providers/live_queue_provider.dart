@@ -10,14 +10,16 @@ import '../models/realtime_event.dart';
 import '../models/schedule_progress.dart';
 import '../services/api_service.dart';
 import '../services/auth_service.dart';
+import '../services/ticket_history_service.dart';
 import '../services/websocket_service.dart';
 
 final authServiceProvider = ChangeNotifierProvider<AuthService>((ref) {
   return AuthService();
 });
 
+/// Pakai ref.read agar refresh token Cognito (notifyListeners) tidak membuat ulang Dio & memutus WS.
 final apiServiceProvider = Provider<ApiService>((ref) {
-  final auth = ref.watch(authServiceProvider);
+  final auth = ref.read(authServiceProvider);
   return ApiService(authService: auth);
 });
 
@@ -82,21 +84,29 @@ class PatientQueueState {
 class PatientQueueNotifier extends StateNotifier<PatientQueueState> {
   final ApiService _api;
   final WebSocketService _ws;
+  final TicketHistoryService _history;
 
   StreamSubscription<RealtimeEvent>? _eventSub;
   StreamSubscription<WsConnectionState>? _stateSub;
   bool _hasConnectedOnce = false;
+  int _refreshEpoch = 0;
 
   static const _prefTicketId = 'medicacareku_patient_queue_id';
   static const _prefTicketToken = 'medicacareku_patient_ticket_token';
 
-  PatientQueueNotifier(this._api, this._ws) : super(const PatientQueueState()) {
+  PatientQueueNotifier(
+    this._api,
+    this._ws, {
+    TicketHistoryService? history,
+  })  : _history = history ?? TicketHistoryService(),
+        super(const PatientQueueState()) {
     _stateSub = _ws.states.listen((wsState) {
+      if (!mounted) return;
       state = state.copyWith(wsState: wsState);
       if (wsState == WsConnectionState.connected) {
         if (_hasConnectedOnce) {
           // Resync via HTTP API setelah reconnect (Dokumentasi v1.2 Bab 15.2)
-          refreshTicket();
+          unawaited(refreshTicket(resetSeq: true));
         }
         _hasConnectedOnce = true;
       }
@@ -105,7 +115,16 @@ class PatientQueueNotifier extends StateNotifier<PatientQueueState> {
     _eventSub = _ws.events.listen(_onRealtimeEvent);
   }
 
+  Future<void> _recordHistory(JsonMap ticketMap) async {
+    try {
+      await _history.saveFromMap(ticketMap);
+    } catch (_) {
+      // Riwayat lokal bersifat pelengkap; jangan gagalkan alur tiket aktif.
+    }
+  }
+
   void _onRealtimeEvent(RealtimeEvent event) {
+    if (!mounted) return;
     final currentTicket = state.activeTicket;
     if (currentTicket == null) return;
 
@@ -121,17 +140,17 @@ class PatientQueueNotifier extends StateNotifier<PatientQueueState> {
         if (event.updatedAt != null) 'updatedAt': event.updatedAt,
       };
       state = state.copyWith(activeTicket: updated);
-      refreshTicket();
+      unawaited(_recordHistory(updated));
+      unawaited(refreshTicket());
     } else if (event.isScheduleProgress && event.scheduleId == myScheduleId) {
-      state = state.copyWith(
-        scheduleProgress: {
-          'scheduleId': myScheduleId,
-          if (event.currentNumber != null)
-            'currentNumber': event.currentNumber,
-          if (event.waitingCount != null) 'waitingCount': event.waitingCount,
-        },
-      );
-      refreshTicket();
+      final mergedProgress = <String, dynamic>{
+        ...(state.scheduleProgress ?? const <String, dynamic>{}),
+        'scheduleId': myScheduleId,
+        if (event.currentNumber != null) 'currentNumber': event.currentNumber,
+        if (event.waitingCount != null) 'waitingCount': event.waitingCount,
+      };
+      state = state.copyWith(scheduleProgress: mergedProgress);
+      unawaited(refreshTicket());
     }
   }
 
@@ -147,20 +166,33 @@ class PatientQueueNotifier extends StateNotifier<PatientQueueState> {
       return;
     }
 
+    if (!mounted) return;
+    final epoch = ++_refreshEpoch;
     state = state.copyWith(isLoading: true, clearError: true);
     try {
       final ticket = await _api.getQueue(savedId, ticketToken: savedToken);
+      if (!mounted || epoch != _refreshEpoch) return;
+
       final status = (ticket['status'] ?? '').toString().toUpperCase();
       if (status == 'COMPLETED' || status == 'CANCELLED') {
+        await _recordHistory(ticket);
         await clearCompletedTicket();
         return;
       }
 
       final scheduleId = (ticket['scheduleId'] ?? '').toString();
-      JsonMap? progress;
+      JsonMap? progress = state.scheduleProgress;
       if (scheduleId.isNotEmpty) {
-        progress = await _api.getScheduleProgress(scheduleId);
+        try {
+          progress = await _api.getScheduleProgress(scheduleId);
+        } catch (_) {
+          // Progres jadwal bersifat pelengkap; jangan gagalkan restore tiket.
+        }
       }
+      if (!mounted || epoch != _refreshEpoch) return;
+
+      _hasConnectedOnce = false;
+      _ws.resetSequenceTracking();
 
       state = state.copyWith(
         isLoading: false,
@@ -168,14 +200,17 @@ class PatientQueueNotifier extends StateNotifier<PatientQueueState> {
         ticketToken: savedToken,
         scheduleProgress: progress,
       );
+      unawaited(_recordHistory(ticket));
       await connectRealtime();
     } on ApiException catch (e) {
+      if (!mounted || epoch != _refreshEpoch) return;
       if (e.statusCode == 401 || e.statusCode == 403 || e.statusCode == 404) {
         await clearCompletedTicket();
       } else {
         state = state.copyWith(isLoading: false, errorMessage: e.message);
       }
     } catch (_) {
+      if (!mounted || epoch != _refreshEpoch) return;
       state = state.copyWith(isLoading: false);
     }
   }
@@ -184,34 +219,45 @@ class PatientQueueNotifier extends StateNotifier<PatientQueueState> {
     required String scheduleId,
     required String patientName,
     required String patientPhone,
+    String? idempotencyKey,
   }) async {
+    final epoch = ++_refreshEpoch;
     state = state.copyWith(isLoading: true, clearError: true);
     try {
       final created = await _api.createQueue(
         scheduleId: scheduleId,
         patientName: patientName,
         patientPhone: patientPhone,
+        idempotencyKey: idempotencyKey,
       );
 
       final queueId = (created['queueId'] ?? created['id'] ?? '').toString();
       final token =
           (created['ticketToken'] ?? created['token'] ?? '').toString();
 
+      if (queueId.isEmpty || token.isEmpty) {
+        throw const ApiException(
+          statusCode: 502,
+          message:
+              'Respons server tidak lengkap (queueId atau ticketToken kosong).',
+        );
+      }
+
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_prefTicketId, queueId);
       await prefs.setString(_prefTicketToken, token);
 
       JsonMap ticketDetail = created;
-      if (queueId.isNotEmpty && token.isNotEmpty) {
-        try {
-          ticketDetail = await _api.getQueue(queueId, ticketToken: token);
-        } catch (_) {}
-      }
+      try {
+        ticketDetail = await _api.getQueue(queueId, ticketToken: token);
+      } catch (_) {}
 
       JsonMap? progress;
       try {
         progress = await _api.getScheduleProgress(scheduleId);
       } catch (_) {}
+
+      if (!mounted || epoch != _refreshEpoch) return;
 
       _hasConnectedOnce = false;
       _ws.resetSequenceTracking();
@@ -222,20 +268,23 @@ class PatientQueueNotifier extends StateNotifier<PatientQueueState> {
         ticketToken: token,
         scheduleProgress: progress,
       );
+      unawaited(_recordHistory(ticketDetail));
 
       await connectRealtime();
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: e is ApiException ? e.message : e.toString(),
-      );
+      if (mounted && epoch == _refreshEpoch) {
+        state = state.copyWith(
+          isLoading: false,
+          errorMessage: e is ApiException ? e.message : e.toString(),
+        );
+      }
       rethrow;
     }
   }
 
-  Future<void> resyncFromHttp() => refreshTicket();
+  Future<void> resyncFromHttp() => refreshTicket(resetSeq: true);
 
-  Future<void> refreshTicket() async {
+  Future<void> refreshTicket({bool resetSeq = false}) async {
     final current = state.activeTicket;
     final token = state.ticketToken;
     if (current == null || token == null || token.isEmpty) return;
@@ -243,20 +292,33 @@ class PatientQueueNotifier extends StateNotifier<PatientQueueState> {
     final queueId = (current['queueId'] ?? current['id'] ?? '').toString();
     if (queueId.isEmpty) return;
 
+    final epoch = ++_refreshEpoch;
     try {
       final fresh = await _api.getQueue(queueId, ticketToken: token);
+      if (!mounted || epoch != _refreshEpoch) return;
+
       final scheduleId = (fresh['scheduleId'] ?? '').toString();
       JsonMap? progress = state.scheduleProgress;
       if (scheduleId.isNotEmpty) {
-        progress = await _api.getScheduleProgress(scheduleId);
+        try {
+          progress = await _api.getScheduleProgress(scheduleId);
+        } catch (_) {
+          // Pertahankan data progres terakhir jika endpoint progres gagal sesaat.
+        }
       }
-      _ws.resetSequenceTracking();
+      if (!mounted || epoch != _refreshEpoch) return;
+
+      if (resetSeq) {
+        _ws.resetSequenceTracking();
+      }
       state = state.copyWith(
         activeTicket: fresh,
         scheduleProgress: progress,
         clearError: true,
       );
+      unawaited(_recordHistory(fresh));
     } catch (e) {
+      if (!mounted || epoch != _refreshEpoch) return;
       state = state.copyWith(
         errorMessage: e is ApiException ? e.message : e.toString(),
       );
@@ -266,18 +328,30 @@ class PatientQueueNotifier extends StateNotifier<PatientQueueState> {
   Future<void> cancelActiveTicket() async {
     final current = state.activeTicket;
     final token = state.ticketToken;
-    if (current == null || token == null) return;
+    if (current == null || token == null || token.isEmpty) return;
 
     final queueId = (current['queueId'] ?? current['id'] ?? '').toString();
+    if (queueId.isEmpty) return;
+
+    final epoch = ++_refreshEpoch;
     state = state.copyWith(isLoading: true, clearError: true);
     try {
-      await _api.cancelQueue(queueId, ticketToken: token);
+      final res = await _api.cancelQueue(queueId, ticketToken: token);
+      if (!mounted || epoch != _refreshEpoch) return;
+      final merged = <String, dynamic>{
+        ...current,
+        ...res,
+        'status': (res['status'] ?? 'CANCELLED').toString().toUpperCase(),
+      };
+      await _recordHistory(merged);
       await clearCompletedTicket();
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: e is ApiException ? e.message : e.toString(),
-      );
+      if (mounted && epoch == _refreshEpoch) {
+        state = state.copyWith(
+          isLoading: false,
+          errorMessage: e is ApiException ? e.message : e.toString(),
+        );
+      }
       rethrow;
     }
   }
@@ -285,12 +359,15 @@ class PatientQueueNotifier extends StateNotifier<PatientQueueState> {
   Future<void> clearTicket() => clearCompletedTicket();
 
   Future<void> clearCompletedTicket() async {
+    _refreshEpoch++;
     await _ws.disconnect();
     _hasConnectedOnce = false;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_prefTicketId);
     await prefs.remove(_prefTicketToken);
-    state = const PatientQueueState();
+    if (mounted) {
+      state = const PatientQueueState();
+    }
   }
 
   Future<void> connectRealtime() async {
@@ -303,6 +380,7 @@ class PatientQueueNotifier extends StateNotifier<PatientQueueState> {
 
   @override
   void dispose() {
+    _refreshEpoch++;
     _eventSub?.cancel();
     _stateSub?.cancel();
     _ws.dispose();
@@ -313,7 +391,8 @@ class PatientQueueNotifier extends StateNotifier<PatientQueueState> {
 final patientQueueProvider =
     StateNotifierProvider<PatientQueueNotifier, PatientQueueState>((ref) {
   final api = ref.watch(apiServiceProvider);
-  return PatientQueueNotifier(api, WebSocketService());
+  final history = ref.read(ticketHistoryServiceProvider);
+  return PatientQueueNotifier(api, WebSocketService(), history: history);
 });
 
 // ==================== STATE ADMIN ====================
@@ -352,6 +431,7 @@ class AdminQueueState {
     String? selectedDate,
     JsonList? queues,
     JsonMap? scheduleProgress,
+    bool clearProgress = false,
     WsConnectionState? wsState,
   }) {
     return AdminQueueState(
@@ -360,7 +440,8 @@ class AdminQueueState {
       selectedScheduleId: selectedScheduleId ?? this.selectedScheduleId,
       selectedDate: selectedDate ?? this.selectedDate,
       queues: queues ?? this.queues,
-      scheduleProgress: scheduleProgress ?? this.scheduleProgress,
+      scheduleProgress:
+          clearProgress ? null : (scheduleProgress ?? this.scheduleProgress),
       wsState: wsState ?? this.wsState,
     );
   }
@@ -374,31 +455,67 @@ class AdminQueueNotifier extends StateNotifier<AdminQueueState> {
   StreamSubscription<RealtimeEvent>? _eventSub;
   StreamSubscription<WsConnectionState>? _stateSub;
   bool _hasConnectedOnce = false;
+  int _refreshEpoch = 0;
 
   AdminQueueNotifier(this._api, this._auth, this._ws)
       : super(const AdminQueueState()) {
+    _auth.addListener(_onAuthChanged);
+
     _stateSub = _ws.states.listen((wsState) {
+      if (!mounted) return;
       state = state.copyWith(wsState: wsState);
       if (wsState == WsConnectionState.connected) {
         if (_hasConnectedOnce) {
-          refreshQueues();
+          unawaited(refreshQueues(resetSeq: true));
         }
         _hasConnectedOnce = true;
       }
     });
 
-    _eventSub = _ws.events.listen((event) {
-      if (event.isQueueEvent || event.isScheduleProgress) {
-        refreshQueues();
+    _eventSub = _ws.events.listen(_onRealtimeEvent);
+  }
+
+  void _onAuthChanged() {
+    if (_auth.currentSession == null) {
+      _refreshEpoch++;
+      _hasConnectedOnce = false;
+      unawaited(_ws.disconnect());
+      if (mounted) {
+        state = const AdminQueueState();
       }
-    });
+    }
+  }
+
+  void _onRealtimeEvent(RealtimeEvent event) {
+    if (!mounted) return;
+    if (!event.isQueueEvent && !event.isScheduleProgress) return;
+
+    final evtSchedule = event.scheduleId;
+    if (evtSchedule != null &&
+        evtSchedule.isNotEmpty &&
+        state.selectedScheduleId.isNotEmpty &&
+        evtSchedule != state.selectedScheduleId) {
+      return;
+    }
+
+    unawaited(refreshQueues());
+  }
+
+  Future<String?> _provideFreshJwt() async {
+    await _auth.refreshIfNeeded();
+    return _auth.accessToken;
   }
 
   Future<void> connectRealtime({String? scheduleId}) async {
-    final jwt = _auth.accessToken;
-    if (jwt == null || jwt.isEmpty) return;
+    final jwt = await _provideFreshJwt();
+    if (!mounted || jwt == null || jwt.isEmpty) return;
+
     _hasConnectedOnce = false;
-    await _ws.connect(adminJwt: jwt, scheduleId: scheduleId);
+    await _ws.connect(
+      adminJwt: jwt,
+      scheduleId: scheduleId,
+      jwtProvider: _provideFreshJwt,
+    );
   }
 
   Future<void> disconnectRealtime() => _ws.disconnect();
@@ -407,30 +524,43 @@ class AdminQueueNotifier extends StateNotifier<AdminQueueState> {
     required String scheduleId,
     required String date,
   }) async {
+    final scheduleChanged = scheduleId != state.selectedScheduleId;
     state = state.copyWith(
       isLoading: true,
       clearError: true,
+      clearProgress: scheduleChanged || scheduleId.isEmpty,
       selectedScheduleId: scheduleId,
       selectedDate: date,
     );
 
-    if (_ws.currentState == WsConnectionState.connected &&
-        scheduleId.isNotEmpty) {
-      await _ws.connect(adminJwt: _auth.accessToken, scheduleId: scheduleId);
+    if (scheduleChanged) {
+      _ws.resetSequenceTracking();
     }
 
-    await refreshQueues(silent: false);
+    if (_ws.currentState != WsConnectionState.disconnected &&
+        scheduleChanged &&
+        scheduleId.isNotEmpty) {
+      await connectRealtime(scheduleId: scheduleId);
+    }
+
+    await refreshQueues(silent: false, resetSeq: scheduleChanged);
   }
 
-  Future<void> refreshQueues({bool silent = true}) async {
+  Future<void> refreshQueues({
+    bool silent = true,
+    bool resetSeq = false,
+  }) async {
     final scheduleId = state.selectedScheduleId;
     final date = state.selectedDate;
     if (scheduleId.isEmpty && date.isEmpty) {
-      state = state.copyWith(isLoading: false);
+      if (mounted) {
+        state = state.copyWith(isLoading: false);
+      }
       return;
     }
 
-    if (!silent) {
+    final epoch = ++_refreshEpoch;
+    if (!silent && mounted) {
       state = state.copyWith(isLoading: true, clearError: true);
     }
 
@@ -439,17 +569,30 @@ class AdminQueueNotifier extends StateNotifier<AdminQueueState> {
         scheduleId: scheduleId.isNotEmpty ? scheduleId : null,
         date: date.isNotEmpty ? date : null,
       );
-      JsonMap? progress;
+      if (!mounted || epoch != _refreshEpoch) return;
+
+      JsonMap? progress = scheduleId.isEmpty ? null : state.scheduleProgress;
       if (scheduleId.isNotEmpty) {
-        progress = await _api.getScheduleProgress(scheduleId);
+        try {
+          progress = await _api.getScheduleProgress(scheduleId);
+        } catch (_) {
+          // Jangan gagalkan pembaruan antrean bila endpoint progres sedang sibuk.
+        }
       }
-      _ws.resetSequenceTracking();
+      if (!mounted || epoch != _refreshEpoch) return;
+
+      if (resetSeq) {
+        _ws.resetSequenceTracking();
+      }
       state = state.copyWith(
         isLoading: false,
         queues: list,
         scheduleProgress: progress,
+        clearProgress: scheduleId.isEmpty,
+        clearError: true,
       );
     } catch (e) {
+      if (!mounted || epoch != _refreshEpoch) return;
       state = state.copyWith(
         isLoading: false,
         errorMessage: e is ApiException ? e.message : e.toString(),
@@ -459,6 +602,8 @@ class AdminQueueNotifier extends StateNotifier<AdminQueueState> {
 
   @override
   void dispose() {
+    _refreshEpoch++;
+    _auth.removeListener(_onAuthChanged);
     _eventSub?.cancel();
     _stateSub?.cancel();
     _ws.dispose();
@@ -469,6 +614,6 @@ class AdminQueueNotifier extends StateNotifier<AdminQueueState> {
 final adminQueueProvider =
     StateNotifierProvider<AdminQueueNotifier, AdminQueueState>((ref) {
   final api = ref.watch(apiServiceProvider);
-  final auth = ref.watch(authServiceProvider);
+  final auth = ref.read(authServiceProvider);
   return AdminQueueNotifier(api, auth, WebSocketService());
 });

@@ -23,6 +23,18 @@ class ApiService {
   static const int _maxRetryAttempts = 3;
   static const int _baseBackoffMs = 300;
 
+  static String _normalizeBaseUrl(String raw) =>
+      raw.trim().replaceAll(RegExp(r'/+$'), '');
+
+  static bool _isAdminPath(String path) {
+    final normalized = path.startsWith('/') ? path : '/$path';
+    return normalized == '/admin' || normalized.startsWith('/admin/');
+  }
+
+  static bool _hasIdempotencyKey(Map<String, dynamic> headers) {
+    return headers.keys.any((k) => k.toLowerCase() == 'idempotency-key');
+  }
+
   ApiService({
     required AuthService authService,
     Dio? dio,
@@ -30,7 +42,7 @@ class ApiService {
         _dio = dio ??
             Dio(
               BaseOptions(
-                baseUrl: AppConfig.apiBaseUrl,
+                baseUrl: _normalizeBaseUrl(AppConfig.apiBaseUrl),
                 connectTimeout: const Duration(seconds: 10),
                 receiveTimeout: const Duration(seconds: 15),
                 sendTimeout: const Duration(seconds: 10),
@@ -42,12 +54,15 @@ class ApiService {
             ) {
     _dio.interceptors.add(
       InterceptorsWrapper(
-        onRequest: (options, handler) {
-          final token = _authService.accessToken;
-          if (token != null &&
-              token.isNotEmpty &&
-              options.path.startsWith('/admin')) {
-            options.headers['Authorization'] = 'Bearer $token';
+        onRequest: (options, handler) async {
+          if (_isAdminPath(options.path)) {
+            await _authService.refreshIfNeeded();
+            final token = _authService.accessToken;
+            if (token != null && token.isNotEmpty) {
+              options.headers['Authorization'] = 'Bearer $token';
+            } else {
+              options.headers.remove('Authorization');
+            }
           }
           handler.next(options);
         },
@@ -56,12 +71,9 @@ class ApiService {
             final attempt =
                 (err.requestOptions.extra['_retryAttempt'] as int?) ?? 0;
             if (attempt < _maxRetryAttempts) {
-              final nextAttempt = attempt + 1;
-              err.requestOptions.extra['_retryAttempt'] = nextAttempt;
+              err.requestOptions.extra['_retryAttempt'] = attempt + 1;
 
-              // Exponential backoff + jitter; mempertahankan Idempotency-Key yang sama
-              final delayMs = (_baseBackoffMs * pow(2, attempt)).toInt() +
-                  _random.nextInt(120);
+              final delayMs = _computeRetryDelayMs(err, attempt);
               await Future<void>.delayed(Duration(milliseconds: delayMs));
 
               try {
@@ -78,14 +90,34 @@ class ApiService {
     );
   }
 
+  int _computeRetryDelayMs(DioException err, int attempt) {
+    final retryAfter = err.response?.headers.value('retry-after');
+    if (retryAfter != null) {
+      final seconds = int.tryParse(retryAfter.trim());
+      if (seconds != null && seconds >= 0) {
+        return min<int>(5000, seconds * 1000);
+      }
+    }
+    // Exponential backoff + jitter; mempertahankan Idempotency-Key yang sama
+    return (_baseBackoffMs * pow(2, attempt)).toInt() + _random.nextInt(120);
+  }
+
   /// HTTP 503 muncul saat Lambda concurrency throttle pada API Gateway HTTP API (v1.2 Bab 13.5).
   bool _shouldRetry(DioException err) {
     final status = err.response?.statusCode;
     if (status == 503 || status == 429) {
       return true;
     }
-    return err.type == DioExceptionType.connectionTimeout ||
-        err.type == DioExceptionType.receiveTimeout;
+    if (err.type == DioExceptionType.connectionTimeout) {
+      return true;
+    }
+    if (err.type == DioExceptionType.receiveTimeout) {
+      final method = err.requestOptions.method.toUpperCase();
+      return method == 'GET' ||
+          method == 'HEAD' ||
+          _hasIdempotencyKey(err.requestOptions.headers);
+    }
+    return false;
   }
 
   String _generateUuidV4() {
@@ -100,17 +132,25 @@ class ApiService {
   }
 
   JsonMap _unwrapMap(dynamic data, [List<String> candidateKeys = const []]) {
-    if (data is Map<String, dynamic>) {
-      for (final key in candidateKeys) {
-        final inner = data[key];
-        if (inner is Map<String, dynamic>) return inner;
-      }
-      return data;
-    }
     if (data is Map) {
-      return Map<String, dynamic>.from(data);
+      final map = Map<String, dynamic>.from(data);
+      for (final key in candidateKeys) {
+        final inner = map[key];
+        if (inner is Map) return Map<String, dynamic>.from(inner);
+      }
+      return map;
     }
     return <String, dynamic>{};
+  }
+
+  JsonMap _mergeRootAndNested(dynamic data, List<String> candidateKeys) {
+    final root = _unwrapMap(data);
+    final nested = _unwrapMap(root, candidateKeys);
+    final merged = <String, dynamic>{...root, ...nested};
+    if (root['ticketToken'] != null && merged['ticketToken'] == null) {
+      merged['ticketToken'] = root['ticketToken'];
+    }
+    return merged;
   }
 
   JsonList _unwrapList(dynamic data, List<String> candidateKeys) {
@@ -165,7 +205,8 @@ class ApiService {
   }
 
   Future<JsonMap> getDoctor(String doctorId) => _guard(() async {
-        final res = await _dio.get<dynamic>('/doctors/$doctorId');
+        final id = Uri.encodeComponent(doctorId);
+        final res = await _dio.get<dynamic>('/doctors/$id');
         return _unwrapMap(res.data, ['doctor', 'data']);
       });
 
@@ -190,7 +231,8 @@ class ApiService {
   }
 
   Future<JsonMap> getScheduleProgress(String scheduleId) => _guard(() async {
-        final res = await _dio.get<dynamic>('/schedules/$scheduleId/progress');
+        final id = Uri.encodeComponent(scheduleId);
+        final res = await _dio.get<dynamic>('/schedules/$id/progress');
         return _unwrapMap(res.data, ['progress', 'data']);
       });
 
@@ -218,13 +260,7 @@ class ApiService {
             headers: {'Idempotency-Key': idemKey},
           ),
         );
-        final root = _unwrapMap(res.data);
-        final nested = _unwrapMap(root, ['ticket', 'queue', 'data']);
-        final merged = <String, dynamic>{...root, ...nested};
-        if (root['ticketToken'] != null && merged['ticketToken'] == null) {
-          merged['ticketToken'] = root['ticketToken'];
-        }
-        return merged;
+        return _mergeRootAndNested(res.data, ['ticket', 'queue', 'data']);
       });
 
   Future<QueueTicket> bookTicket({
@@ -244,8 +280,9 @@ class ApiService {
 
   Future<JsonMap> getQueue(String queueId, {String? ticketToken}) =>
       _guard(() async {
+        final id = Uri.encodeComponent(queueId);
         final res = await _dio.get<dynamic>(
-          '/queues/$queueId',
+          '/queues/$id',
           options: Options(
             headers: {
               if (ticketToken != null && ticketToken.isNotEmpty)
@@ -253,9 +290,7 @@ class ApiService {
             },
           ),
         );
-        final root = _unwrapMap(res.data);
-        final nested = _unwrapMap(root, ['ticket', 'queue', 'data']);
-        return <String, dynamic>{...root, ...nested};
+        return _mergeRootAndNested(res.data, ['ticket', 'queue', 'data']);
       });
 
   Future<QueueTicket> fetchTicket(
@@ -268,8 +303,9 @@ class ApiService {
 
   Future<JsonMap> cancelQueue(String queueId, {String? ticketToken}) =>
       _guard(() async {
+        final id = Uri.encodeComponent(queueId);
         final res = await _dio.post<dynamic>(
-          '/queues/$queueId/cancel',
+          '/queues/$id/cancel',
           options: Options(
             headers: {
               if (ticketToken != null && ticketToken.isNotEmpty)
@@ -277,7 +313,7 @@ class ApiService {
             },
           ),
         );
-        return _unwrapMap(res.data, ['ticket', 'queue', 'data']);
+        return _mergeRootAndNested(res.data, ['ticket', 'queue', 'data']);
       });
 
   // ==================== ENDPOINT ADMIN ====================
@@ -352,15 +388,17 @@ class ApiService {
 
   Future<JsonMap> updateDoctor(String doctorId, JsonMap payload) =>
       _guard(() async {
+        final id = Uri.encodeComponent(doctorId);
         final res = await _dio.patch<dynamic>(
-          '/admin/doctors/$doctorId',
+          '/admin/doctors/$id',
           data: payload,
         );
         return _unwrapMap(res.data, ['doctor', 'data']);
       });
 
   Future<JsonMap> deactivateDoctor(String doctorId) => _guard(() async {
-        final res = await _dio.delete<dynamic>('/admin/doctors/$doctorId');
+        final id = Uri.encodeComponent(doctorId);
+        final res = await _dio.delete<dynamic>('/admin/doctors/$id');
         return _unwrapMap(res.data, ['doctor', 'data']);
       });
 
@@ -389,8 +427,9 @@ class ApiService {
 
   Future<JsonMap> updateSchedule(String scheduleId, JsonMap payload) =>
       _guard(() async {
+        final id = Uri.encodeComponent(scheduleId);
         final res = await _dio.patch<dynamic>(
-          '/admin/schedules/$scheduleId',
+          '/admin/schedules/$id',
           data: payload,
         );
         return _unwrapMap(res.data, ['schedule', 'data']);
@@ -410,42 +449,48 @@ class ApiService {
             'patientPhone': patientPhone.trim(),
           },
         );
-        return _unwrapMap(res.data, ['ticket', 'queue', 'data']);
+        return _mergeRootAndNested(res.data, ['ticket', 'queue', 'data']);
       });
 
   Future<JsonMap> checkInQueue(String queueId) => _guard(() async {
-        final res = await _dio.post<dynamic>('/admin/queues/$queueId/check-in');
-        return _unwrapMap(res.data, ['ticket', 'queue', 'data']);
+        final id = Uri.encodeComponent(queueId);
+        final res = await _dio.post<dynamic>('/admin/queues/$id/check-in');
+        return _mergeRootAndNested(res.data, ['ticket', 'queue', 'data']);
       });
 
   Future<JsonMap> callNextQueue(String scheduleId) => _guard(() async {
-        final res =
-            await _dio.post<dynamic>('/admin/schedules/$scheduleId/call-next');
-        return _unwrapMap(res.data, ['ticket', 'queue', 'data']);
+        final id = Uri.encodeComponent(scheduleId);
+        final res = await _dio.post<dynamic>('/admin/schedules/$id/call-next');
+        return _mergeRootAndNested(res.data, ['ticket', 'queue', 'data']);
       });
 
   Future<JsonMap> callQueue(String queueId) => _guard(() async {
-        final res = await _dio.post<dynamic>('/admin/queues/$queueId/call');
-        return _unwrapMap(res.data, ['ticket', 'queue', 'data']);
+        final id = Uri.encodeComponent(queueId);
+        final res = await _dio.post<dynamic>('/admin/queues/$id/call');
+        return _mergeRootAndNested(res.data, ['ticket', 'queue', 'data']);
       });
 
   Future<JsonMap> startQueue(String queueId) => _guard(() async {
-        final res = await _dio.post<dynamic>('/admin/queues/$queueId/start');
-        return _unwrapMap(res.data, ['ticket', 'queue', 'data']);
+        final id = Uri.encodeComponent(queueId);
+        final res = await _dio.post<dynamic>('/admin/queues/$id/start');
+        return _mergeRootAndNested(res.data, ['ticket', 'queue', 'data']);
       });
 
   Future<JsonMap> skipQueue(String queueId) => _guard(() async {
-        final res = await _dio.post<dynamic>('/admin/queues/$queueId/skip');
-        return _unwrapMap(res.data, ['ticket', 'queue', 'data']);
+        final id = Uri.encodeComponent(queueId);
+        final res = await _dio.post<dynamic>('/admin/queues/$id/skip');
+        return _mergeRootAndNested(res.data, ['ticket', 'queue', 'data']);
       });
 
   Future<JsonMap> completeQueue(String queueId) => _guard(() async {
-        final res = await _dio.post<dynamic>('/admin/queues/$queueId/complete');
-        return _unwrapMap(res.data, ['ticket', 'queue', 'data']);
+        final id = Uri.encodeComponent(queueId);
+        final res = await _dio.post<dynamic>('/admin/queues/$id/complete');
+        return _mergeRootAndNested(res.data, ['ticket', 'queue', 'data']);
       });
 
   Future<JsonMap> cancelQueueByAdmin(String queueId) => _guard(() async {
-        final res = await _dio.post<dynamic>('/admin/queues/$queueId/cancel');
-        return _unwrapMap(res.data, ['ticket', 'queue', 'data']);
+        final id = Uri.encodeComponent(queueId);
+        final res = await _dio.post<dynamic>('/admin/queues/$id/cancel');
+        return _mergeRootAndNested(res.data, ['ticket', 'queue', 'data']);
       });
 }

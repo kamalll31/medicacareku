@@ -23,35 +23,69 @@ class _AdminShellState extends ConsumerState<AdminShell> {
   int _selectedIndex = 0;
   int _dashboardRefreshTick = 0;
   int _scheduleRefreshTick = 0;
+  bool _isLoggingOut = false;
 
   @override
   void initState() {
     super.initState();
     Future.microtask(() {
+      if (!mounted) return;
       ref.read(adminQueueProvider.notifier).connectRealtime();
     });
+  }
+
+  Future<void> _handleLogout() async {
+    if (_isLoggingOut) return;
+    setState(() => _isLoggingOut = true);
+    try {
+      await ref.read(adminQueueProvider.notifier).disconnectRealtime();
+      await ref.read(authServiceProvider).logout();
+      if (mounted) {
+        widget.onLogout();
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isLoggingOut = false);
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final auth = ref.watch(authServiceProvider);
+    final showEmail =
+        auth.adminEmail != null && MediaQuery.sizeOf(context).width >= 680;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('MedicaCareku — Dashboard Admin Klinik'),
+        title: const Text(
+          'MedicaCareku — Dashboard Admin Klinik',
+          overflow: TextOverflow.ellipsis,
+        ),
         actions: [
-          if (auth.adminEmail != null)
+          if (showEmail)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Center(child: Text(auth.adminEmail!)),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 220),
+                  child: Text(
+                    auth.adminEmail!,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
             ),
           IconButton(
             tooltip: 'Keluar',
-            icon: const Icon(Icons.logout),
-            onPressed: () async {
-              await ref.read(authServiceProvider).logout();
-              widget.onLogout();
-            },
+            icon: _isLoggingOut
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.logout),
+            onPressed: _isLoggingOut ? null : _handleLogout,
           ),
         ],
       ),

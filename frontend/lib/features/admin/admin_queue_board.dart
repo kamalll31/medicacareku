@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/errors/api_exception.dart';
+import '../../models/doctor.dart';
+import '../../models/queue_ticket.dart';
+import '../../models/schedule.dart';
 import '../../providers/live_queue_provider.dart';
-import '../../services/api_service.dart';
 import '../../services/websocket_service.dart';
 
 class AdminQueueBoard extends ConsumerStatefulWidget {
@@ -14,9 +16,15 @@ class AdminQueueBoard extends ConsumerStatefulWidget {
 }
 
 class _AdminQueueBoardState extends ConsumerState<AdminQueueBoard> {
-  JsonList _schedules = const [];
-  JsonList _doctors = const [];
+  List<Schedule> _schedules = const [];
+  List<Doctor> _doctors = const [];
   String _selectedScheduleId = '';
+
+  bool _isInitializing = true;
+  String? _initError;
+  bool _isCallingNext = false;
+  final Set<String> _busyQueueIds = {};
+  int _requestId = 0;
 
   @override
   void initState() {
@@ -24,58 +32,127 @@ class _AdminQueueBoardState extends ConsumerState<AdminQueueBoard> {
     Future.microtask(_initBoard);
   }
 
-  String _todayIso() {
-    final now = DateTime.now();
-    final y = now.year.toString().padLeft(4, '0');
-    final m = now.month.toString().padLeft(2, '0');
-    final d = now.day.toString().padLeft(2, '0');
+  String _formatIsoDate(DateTime dt) {
+    final y = dt.year.toString().padLeft(4, '0');
+    final m = dt.month.toString().padLeft(2, '0');
+    final d = dt.day.toString().padLeft(2, '0');
     return '$y-$m-$d';
   }
 
-  Future<void> _initBoard() async {
-    final api = ref.read(apiServiceProvider);
-    try {
-      final docs = await api.getDoctors();
-      final scheds = await api.getSchedules();
-      if (!mounted) return;
-      setState(() {
-        _doctors = docs;
-        _schedules = scheds;
-        if (_selectedScheduleId.isEmpty && scheds.isNotEmpty) {
-          _selectedScheduleId =
-              (scheds.first['scheduleId'] ?? scheds.first['id'] ?? '')
-                  .toString();
-        }
-      });
-    } catch (_) {}
-
-    await ref.read(adminQueueProvider.notifier).loadQueues(
-          scheduleId: _selectedScheduleId,
-          date: _todayIso(),
-        );
+  String _dateForSchedule(String scheduleId) {
+    for (final s in _schedules) {
+      if (s.scheduleId == scheduleId && s.serviceDate.isNotEmpty) {
+        return s.serviceDate;
+      }
+    }
+    return _formatIsoDate(DateTime.now());
   }
 
-  String _scheduleLabel(JsonMap s) {
-    final docId = (s['doctorId'] ?? '').toString();
-    String docName = (s['doctorName'] ?? '').toString();
+  String _scheduleLabel(Schedule s) {
+    String docName = s.doctorName;
     if (docName.isEmpty) {
       for (final d in _doctors) {
-        if ((d['doctorId'] ?? d['id']).toString() == docId) {
-          docName = (d['name'] ?? docId).toString();
+        if (d.doctorId == s.doctorId && d.name.isNotEmpty) {
+          docName = d.name;
           break;
         }
       }
     }
-    final date = (s['serviceDate'] ?? '').toString();
-    final start = (s['startTime'] ?? '').toString();
-    final end = (s['endTime'] ?? '').toString();
-    final timeRange = end.isNotEmpty ? '$start - $end' : start;
-    return '$docName ($date $timeRange)';
+    if (docName.isEmpty) docName = s.doctorId;
+    final timeRange =
+        s.endTime.isNotEmpty ? '${s.startTime} - ${s.endTime}' : s.startTime;
+    return '$docName (${s.serviceDate} $timeRange)';
   }
 
-  Future<void> _runQueueAction(Future<JsonMap> Function() action) async {
+  Future<void> _initBoard() async {
+    if (!mounted) return;
+    final reqId = ++_requestId;
+    final hasCached = _schedules.isNotEmpty;
+
+    setState(() {
+      if (!hasCached) _isInitializing = true;
+      _initError = null;
+    });
+
+    final api = ref.read(apiServiceProvider);
     try {
-      await action();
+      final results = await Future.wait<Object>([
+        api.fetchDoctors(),
+        api.fetchSchedules(),
+      ]);
+      if (!mounted || reqId != _requestId) return;
+
+      final docs = results[0] as List<Doctor>;
+      final scheds = results[1] as List<Schedule>;
+
+      String nextSelected = _selectedScheduleId;
+      final stillExists =
+          scheds.any((s) => s.scheduleId == nextSelected && nextSelected.isNotEmpty);
+      if (!stillExists) {
+        nextSelected = scheds.isNotEmpty ? scheds.first.scheduleId : '';
+      }
+
+      setState(() {
+        _doctors = docs;
+        _schedules = scheds;
+        _selectedScheduleId = nextSelected;
+        _isInitializing = false;
+      });
+    } catch (e) {
+      if (!mounted || reqId != _requestId) return;
+      final message = e is ApiException ? e.message : e.toString();
+      setState(() {
+        _isInitializing = false;
+        if (!hasCached) {
+          _initError = message;
+        }
+      });
+      if (hasCached) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message), backgroundColor: Colors.red.shade700),
+        );
+      }
+    }
+
+    if (!mounted || reqId != _requestId) return;
+    if (_selectedScheduleId.isNotEmpty || _initError == null) {
+      await ref.read(adminQueueProvider.notifier).loadQueues(
+            scheduleId: _selectedScheduleId,
+            date: _dateForSchedule(_selectedScheduleId),
+          );
+    }
+  }
+
+  Future<void> _selectSchedule(Schedule s) async {
+    if (s.scheduleId.isEmpty || s.scheduleId == _selectedScheduleId) return;
+    setState(() {
+      _selectedScheduleId = s.scheduleId;
+    });
+    await ref.read(adminQueueProvider.notifier).loadQueues(
+          scheduleId: s.scheduleId,
+          date: s.serviceDate.isNotEmpty
+              ? s.serviceDate
+              : _formatIsoDate(DateTime.now()),
+        );
+  }
+
+  Future<void> _callNext() async {
+    if (_selectedScheduleId.isEmpty || _isCallingNext) return;
+    setState(() => _isCallingNext = true);
+    try {
+      final res =
+          await ref.read(apiServiceProvider).callNextQueue(_selectedScheduleId);
+      if (!mounted) return;
+      final numCalled = res['queueNumber'];
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            numCalled != null
+                ? 'Memanggil nomor antrean $numCalled.'
+                : 'Memanggil pasien berikutnya.',
+          ),
+        ),
+      );
       await ref.read(adminQueueProvider.notifier).refreshQueues();
     } catch (e) {
       if (!mounted) return;
@@ -83,7 +160,76 @@ class _AdminQueueBoardState extends ConsumerState<AdminQueueBoard> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(msg), backgroundColor: Colors.red.shade700),
       );
+    } finally {
+      if (mounted) {
+        setState(() => _isCallingNext = false);
+      }
     }
+  }
+
+  Future<void> _runQueueAction(
+    String queueId,
+    Future<Object?> Function() action, {
+    String? successMessage,
+  }) async {
+    if (queueId.isEmpty ||
+        _isCallingNext ||
+        _busyQueueIds.contains(queueId)) {
+      return;
+    }
+
+    setState(() => _busyQueueIds.add(queueId));
+    try {
+      await action();
+      if (!mounted) return;
+      if (successMessage != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(successMessage)),
+        );
+      }
+      await ref.read(adminQueueProvider.notifier).refreshQueues();
+    } catch (e) {
+      if (!mounted) return;
+      final msg = e is ApiException ? e.message : e.toString();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(msg), backgroundColor: Colors.red.shade700),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _busyQueueIds.remove(queueId));
+      }
+    }
+  }
+
+  Future<void> _confirmCancel(QueueTicket ticket) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Batalkan Tiket Pasien?'),
+        content: Text(
+          'Tiket nomor ${ticket.queueNumber} (${ticket.patientName}) akan dibatalkan secara permanen.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Kembali'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Ya, Batalkan'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+    final api = ref.read(apiServiceProvider);
+    await _runQueueAction(
+      ticket.queueId,
+      () => api.cancelQueueByAdmin(ticket.queueId),
+      successMessage: 'Tiket nomor ${ticket.queueNumber} dibatalkan.',
+    );
   }
 
   Future<void> _openWalkInDialog() async {
@@ -96,70 +242,65 @@ class _AdminQueueBoardState extends ConsumerState<AdminQueueBoard> {
       return;
     }
 
-    final nameCtrl = TextEditingController();
-    final phoneCtrl = TextEditingController();
-
-    final created = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Daftarkan Pasien Walk-In'),
-        content: SizedBox(
-          width: 400,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: nameCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Nama Pasien',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: phoneCtrl,
-                keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(
-                  labelText: 'Nomor Telepon',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Batal'),
-          ),
-          FilledButton(
-            onPressed: () async {
-              if (nameCtrl.text.trim().length < 2) return;
-              try {
-                await ref.read(apiServiceProvider).createWalkInTicket(
-                      scheduleId: _selectedScheduleId,
-                      patientName: nameCtrl.text,
-                      patientPhone: phoneCtrl.text,
-                    );
-                if (ctx.mounted) Navigator.of(ctx).pop(true);
-              } catch (e) {
-                if (!ctx.mounted) return;
-                ScaffoldMessenger.of(ctx).showSnackBar(
-                  SnackBar(content: Text(e.toString())),
-                );
-              }
-            },
-            child: const Text('Terbitkan Tiket'),
-          ),
-        ],
+    final selectedSchedule = _schedules.firstWhere(
+      (s) => s.scheduleId == _selectedScheduleId,
+      orElse: () => Schedule(
+        scheduleId: _selectedScheduleId,
+        doctorId: '',
+        serviceDate: _formatIsoDate(DateTime.now()),
+        startTime: '',
+        endTime: '',
+        quota: 0,
+        remainingQuota: 0,
       ),
     );
 
-    nameCtrl.dispose();
-    phoneCtrl.dispose();
+    final created = await showDialog<Map<String, dynamic>>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => _WalkInDialog(
+        scheduleId: _selectedScheduleId,
+        scheduleLabel: _scheduleLabel(selectedSchedule),
+      ),
+    );
 
-    if (created == true) {
+    if (created != null && mounted) {
+      final number = created['queueNumber'];
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            number != null
+                ? 'Tiket walk-in nomor $number berhasil diterbitkan.'
+                : 'Tiket walk-in berhasil diterbitkan.',
+          ),
+        ),
+      );
       await ref.read(adminQueueProvider.notifier).refreshQueues();
+    }
+  }
+
+  Color _wsBadgeColor(WsConnectionState wsState) {
+    switch (wsState) {
+      case WsConnectionState.connected:
+        return Colors.green;
+      case WsConnectionState.connecting:
+      case WsConnectionState.reconnecting:
+        return Colors.orange;
+      case WsConnectionState.disconnected:
+        return Colors.red.shade600;
+    }
+  }
+
+  String _wsBadgeLabel(WsConnectionState wsState) {
+    switch (wsState) {
+      case WsConnectionState.connected:
+        return 'WS: Live';
+      case WsConnectionState.connecting:
+        return 'WS: Menghubungkan';
+      case WsConnectionState.reconnecting:
+        return 'WS: Reconnect';
+      case WsConnectionState.disconnected:
+        return 'WS: Terputus';
     }
   }
 
@@ -185,11 +326,18 @@ class _AdminQueueBoardState extends ConsumerState<AdminQueueBoard> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final state = ref.watch(adminQueueProvider);
-    final api = ref.read(apiServiceProvider);
-    final progress = state.scheduleProgress ?? const {};
-    final currentNumber = progress['currentNumber']?.toString() ?? '-';
-    final waitingCount = progress['waitingCount']?.toString() ?? '-';
+    final tickets = state.queueModels;
+    final progress = state.scheduleProgress;
+
+    final rawCurrent = (progress?['currentNumber'] as num?)?.toInt();
+    final currentNumber =
+        (rawCurrent != null && rawCurrent > 0) ? '$rawCurrent' : '-';
+    final rawWaiting = (progress?['waitingCount'] as num?)?.toInt();
+    final waitingCount = rawWaiting != null ? '$rawWaiting' : '-';
+
+    final bannerError = (_initError ?? state.errorMessage ?? '').trim();
 
     return Padding(
       padding: const EdgeInsets.all(24),
@@ -209,19 +357,17 @@ class _AdminQueueBoardState extends ConsumerState<AdminQueueBoard> {
                 children: [
                   Text(
                     'Kontrol Antrean Real-Time',
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   Chip(
                     avatar: Icon(
                       Icons.circle,
                       size: 12,
-                      color: state.wsState == WsConnectionState.connected
-                          ? Colors.green
-                          : Colors.orange,
+                      color: _wsBadgeColor(state.wsState),
                     ),
-                    label: Text('WS: ${state.wsState.name}'),
+                    label: Text(_wsBadgeLabel(state.wsState)),
                   ),
                 ],
               ),
@@ -230,259 +376,528 @@ class _AdminQueueBoardState extends ConsumerState<AdminQueueBoard> {
                 runSpacing: 8,
                 children: [
                   OutlinedButton.icon(
-                    onPressed: _initBoard,
+                    onPressed: _isInitializing ? null : _initBoard,
                     icon: const Icon(Icons.refresh),
                     label: const Text('Sinkronisasi'),
                   ),
                   OutlinedButton.icon(
-                    onPressed: _openWalkInDialog,
+                    onPressed: _selectedScheduleId.isEmpty
+                        ? null
+                        : _openWalkInDialog,
                     icon: const Icon(Icons.person_add_alt_1),
                     label: const Text('Daftar Walk-In'),
                   ),
                   FilledButton.icon(
-                    onPressed: _selectedScheduleId.isEmpty
-                        ? null
-                        : () => _runQueueAction(
-                              () => api.callNextQueue(_selectedScheduleId),
+                    onPressed:
+                        (_selectedScheduleId.isEmpty || _isCallingNext)
+                            ? null
+                            : _callNext,
+                    icon: _isCallingNext
+                        ? SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: theme.colorScheme.onPrimary,
                             ),
-                    icon: const Icon(Icons.campaign),
-                    label: const Text('Panggil Berikutnya'),
+                          )
+                        : const Icon(Icons.campaign),
+                    label: Text(
+                      _isCallingNext ? 'Memanggil...' : 'Panggil Berikutnya',
+                    ),
                   ),
                 ],
               ),
             ],
           ),
           const SizedBox(height: 16),
-
-          if (_schedules.isNotEmpty)
+          if (bannerError.isNotEmpty) ...[
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.errorContainer,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.warning_amber_rounded,
+                    size: 20,
+                    color: theme.colorScheme.onErrorContainer,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      bannerError,
+                      style: TextStyle(
+                        color: theme.colorScheme.onErrorContainer,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: _initBoard,
+                    child: const Text('Coba Lagi'),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (_schedules.isNotEmpty) ...[
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: _schedules.map((s) {
-                  final id = (s['scheduleId'] ?? s['id'] ?? '').toString();
                   return Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: ChoiceChip(
                       label: Text(_scheduleLabel(s)),
-                      selected: _selectedScheduleId == id,
-                      onSelected: (_) {
-                        setState(() {
-                          _selectedScheduleId = id;
-                        });
-                        ref.read(adminQueueProvider.notifier).loadQueues(
-                              scheduleId: id,
-                              date: _todayIso(),
-                            );
-                      },
+                      selected: _selectedScheduleId == s.scheduleId,
+                      onSelected: (_) => _selectSchedule(s),
                     ),
                   );
                 }).toList(),
               ),
             ),
-          const SizedBox(height: 16),
+            const SizedBox(height: 16),
+          ],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final stats = [
+                _StatCard(label: 'Nomor Sedang Dipanggil', value: currentNumber),
+                _StatCard(label: 'Sisa Menunggu', value: waitingCount),
+                _StatCard(
+                  label: 'Total Tiket Jadwal',
+                  value: '${tickets.length}',
+                ),
+              ];
+              if (constraints.maxWidth >= 600) {
+                return Row(
+                  children: [
+                    Expanded(child: stats[0]),
+                    const SizedBox(width: 12),
+                    Expanded(child: stats[1]),
+                    const SizedBox(width: 12),
+                    Expanded(child: stats[2]),
+                  ],
+                );
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  stats[0],
+                  const SizedBox(height: 8),
+                  stats[1],
+                  const SizedBox(height: 8),
+                  stats[2],
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: 12),
+          if (state.isLoading && tickets.isNotEmpty)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 8),
+              child: LinearProgressIndicator(minHeight: 3),
+            ),
+          Expanded(child: _buildQueueList(theme, state, tickets)),
+        ],
+      ),
+    );
+  }
 
-          Row(
+  Widget _buildQueueList(
+    ThemeData theme,
+    AdminQueueState state,
+    List<QueueTicket> tickets,
+  ) {
+    if (_isInitializing || (state.isLoading && tickets.isEmpty)) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (tickets.isEmpty) {
+      return RefreshIndicator(
+        onRefresh: () => ref
+            .read(adminQueueProvider.notifier)
+            .refreshQueues(silent: true, resetSeq: true),
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(24),
+          children: [
+            const SizedBox(height: 48),
+            const Icon(Icons.inbox_outlined, size: 52, color: Colors.grey),
+            const SizedBox(height: 12),
+            Text(
+              _schedules.isEmpty
+                  ? 'Belum ada jadwal praktik. Buat jadwal terlebih dahulu pada tab Jadwal.'
+                  : 'Belum ada tiket antrean pada jadwal ini. Silakan ambil tiket dari Aplikasi Pasien atau tombol Daftar Walk-In.',
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      );
+    }
+
+    return RefreshIndicator(
+      onRefresh: () => ref
+          .read(adminQueueProvider.notifier)
+          .refreshQueues(silent: true, resetSeq: true),
+      child: ListView.separated(
+        physics: const AlwaysScrollableScrollPhysics(),
+        itemCount: tickets.length,
+        separatorBuilder: (_, __) => const SizedBox(height: 8),
+        itemBuilder: (context, index) =>
+            _buildTicketCard(theme, tickets[index]),
+      ),
+    );
+  }
+
+  Widget _buildTicketCard(ThemeData theme, QueueTicket ticket) {
+    final api = ref.read(apiServiceProvider);
+    final status = ticket.status.toUpperCase();
+    final isBusy =
+        _isCallingNext || _busyQueueIds.contains(ticket.queueId);
+    final phone = ticket.patientPhone.isEmpty ? '-' : ticket.patientPhone;
+    final subtitleText = ticket.isWalkIn
+        ? 'Telp: $phone • Walk-In'
+        : 'Telp: $phone';
+
+    final infoSection = Row(
+      children: [
+        CircleAvatar(
+          radius: 24,
+          child: Text(
+            '${ticket.queueNumber}',
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text('Nomor Sedang Dipanggil'),
-                        const SizedBox(height: 4),
-                        Text(
-                          currentNumber,
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineMedium
-                              ?.copyWith(fontWeight: FontWeight.bold),
-                        ),
-                      ],
-                    ),
-                  ),
+              Text(
+                ticket.patientName.isEmpty ? '-' : ticket.patientName,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text('Sisa Menunggu'),
-                        const SizedBox(height: 4),
-                        Text(
-                          waitingCount,
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineMedium
-                              ?.copyWith(fontWeight: FontWeight.bold),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text('Total Tiket Jadwal'),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${state.queues.length}',
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineMedium
-                              ?.copyWith(fontWeight: FontWeight.bold),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+              Text(subtitleText),
             ],
           ),
-          const SizedBox(height: 16),
+        ),
+        const SizedBox(width: 8),
+        Chip(
+          label: Text(status),
+          backgroundColor: _statusBadgeColor(status),
+        ),
+      ],
+    );
 
-          Expanded(
-            child: state.isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : state.queues.isEmpty
-                    ? const Center(
-                        child: Text(
-                          'Belum ada tiket antrean pada jadwal ini. Silakan ambil tiket dari Aplikasi Pasien atau tombol Daftar Walk-In.',
-                        ),
-                      )
-                    : ListView.separated(
-                        itemCount: state.queues.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 8),
-                        itemBuilder: (context, index) {
-                          final q = state.queues[index];
-                          final queueId =
-                              (q['queueId'] ?? q['id'] ?? '').toString();
-                          final number =
-                              (q['queueNumber'] ?? '-').toString();
-                          final patientName =
-                              (q['patientName'] ?? '-').toString();
-                          final patientPhone =
-                              (q['patientPhone'] ?? '-').toString();
-                          final status = (q['status'] ?? 'BOOKED')
-                              .toString()
-                              .toUpperCase();
+    final actions = Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        if (isBusy)
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 8),
+            child: SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          ),
+        if (status == 'BOOKED')
+          OutlinedButton(
+            onPressed: isBusy
+                ? null
+                : () => _runQueueAction(
+                      ticket.queueId,
+                      () => api.checkInQueue(ticket.queueId),
+                    ),
+            child: const Text('Check-in'),
+          ),
+        if (status == 'BOOKED' ||
+            status == 'CHECKED_IN' ||
+            status == 'SKIPPED')
+          FilledButton.tonal(
+            onPressed: isBusy
+                ? null
+                : () => _runQueueAction(
+                      ticket.queueId,
+                      () => api.callQueue(ticket.queueId),
+                    ),
+            child: const Text('Panggil'),
+          ),
+        if (status == 'CALLED')
+          FilledButton(
+            onPressed: isBusy
+                ? null
+                : () => _runQueueAction(
+                      ticket.queueId,
+                      () => api.startQueue(ticket.queueId),
+                    ),
+            child: const Text('Mulai'),
+          ),
+        if (status == 'CALLED')
+          OutlinedButton(
+            onPressed: isBusy
+                ? null
+                : () => _runQueueAction(
+                      ticket.queueId,
+                      () => api.skipQueue(ticket.queueId),
+                    ),
+            child: const Text('Lewati'),
+          ),
+        if (status == 'IN_SERVICE' || status == 'CALLED')
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.green.shade700,
+            ),
+            onPressed: isBusy
+                ? null
+                : () => _runQueueAction(
+                      ticket.queueId,
+                      () => api.completeQueue(ticket.queueId),
+                    ),
+            child: const Text('Selesai'),
+          ),
+        if (status == 'BOOKED' || status == 'CHECKED_IN' || status == 'CALLED')
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            onPressed: isBusy ? null : () => _confirmCancel(ticket),
+            child: const Text('Batal'),
+          ),
+      ],
+    );
 
-                          return Card(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 12,
-                              ),
-                              child: Row(
-                                children: [
-                                  CircleAvatar(
-                                    radius: 24,
-                                    child: Text(
-                                      number,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 16),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          patientName,
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 16,
-                                          ),
-                                        ),
-                                        Text('Telp: $patientPhone'),
-                                      ],
-                                    ),
-                                  ),
-                                  Chip(
-                                    label: Text(status),
-                                    backgroundColor: _statusBadgeColor(status),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Wrap(
-                                    spacing: 6,
-                                    children: [
-                                      if (status == 'BOOKED')
-                                        OutlinedButton(
-                                          onPressed: () => _runQueueAction(
-                                            () => api.checkInQueue(queueId),
-                                          ),
-                                          child: const Text('Check-in'),
-                                        ),
-                                      if (status == 'BOOKED' ||
-                                          status == 'CHECKED_IN' ||
-                                          status == 'SKIPPED')
-                                        FilledButton.tonal(
-                                          onPressed: () => _runQueueAction(
-                                            () => api.callQueue(queueId),
-                                          ),
-                                          child: const Text('Panggil'),
-                                        ),
-                                      if (status == 'CALLED')
-                                        FilledButton(
-                                          onPressed: () => _runQueueAction(
-                                            () => api.startQueue(queueId),
-                                          ),
-                                          child: const Text('Mulai'),
-                                        ),
-                                      if (status == 'CALLED')
-                                        OutlinedButton(
-                                          onPressed: () => _runQueueAction(
-                                            () => api.skipQueue(queueId),
-                                          ),
-                                          child: const Text('Lewati'),
-                                        ),
-                                      if (status == 'IN_SERVICE' ||
-                                          status == 'CALLED')
-                                        FilledButton(
-                                          style: FilledButton.styleFrom(
-                                            backgroundColor:
-                                                Colors.green.shade700,
-                                          ),
-                                          onPressed: () => _runQueueAction(
-                                            () => api.completeQueue(queueId),
-                                          ),
-                                          child: const Text('Selesai'),
-                                        ),
-                                      if (status == 'BOOKED' ||
-                                          status == 'CHECKED_IN' ||
-                                          status == 'CALLED')
-                                        TextButton(
-                                          style: TextButton.styleFrom(
-                                            foregroundColor: Colors.red,
-                                          ),
-                                          onPressed: () => _runQueueAction(
-                                            () =>
-                                                api.cancelQueueByAdmin(queueId),
-                                          ),
-                                          child: const Text('Batal'),
-                                        ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            if (constraints.maxWidth >= 820) {
+              return Row(
+                children: [
+                  Expanded(child: infoSection),
+                  const SizedBox(width: 12),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: constraints.maxWidth * 0.45,
+                    ),
+                    child: actions,
+                  ),
+                ],
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                infoSection,
+                const SizedBox(height: 10),
+                actions,
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _StatCard extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const _StatCard({
+    required this.label,
+    required this.value,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label),
+            const SizedBox(height: 4),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                value,
+                style: Theme.of(context)
+                    .textTheme
+                    .headlineMedium
+                    ?.copyWith(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WalkInDialog extends ConsumerStatefulWidget {
+  final String scheduleId;
+  final String scheduleLabel;
+
+  const _WalkInDialog({
+    required this.scheduleId,
+    required this.scheduleLabel,
+  });
+
+  @override
+  ConsumerState<_WalkInDialog> createState() => _WalkInDialogState();
+}
+
+class _WalkInDialogState extends ConsumerState<_WalkInDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameCtrl = TextEditingController();
+  final _phoneCtrl = TextEditingController();
+  bool _isSaving = false;
+  String? _errorMessage;
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _phoneCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_isSaving) return;
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    setState(() {
+      _isSaving = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final res = await ref.read(apiServiceProvider).createWalkInTicket(
+            scheduleId: widget.scheduleId,
+            patientName: _nameCtrl.text,
+            patientPhone: _phoneCtrl.text,
+          );
+      if (mounted) Navigator.of(context).pop(res);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isSaving = false;
+        _errorMessage = e is ApiException ? e.message : e.toString();
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return PopScope(
+      canPop: !_isSaving,
+      child: AlertDialog(
+        title: const Text('Daftarkan Pasien Walk-In'),
+        content: SizedBox(
+          width: 420,
+          child: SingleChildScrollView(
+            child: Form(
+              key: _formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    widget.scheduleLabel,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  if (_errorMessage != null) ...[
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.errorContainer,
+                        borderRadius: BorderRadius.circular(8),
                       ),
+                      child: Text(
+                        _errorMessage!,
+                        style: TextStyle(
+                          color: theme.colorScheme.onErrorContainer,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  TextFormField(
+                    controller: _nameCtrl,
+                    enabled: !_isSaving,
+                    textInputAction: TextInputAction.next,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: const InputDecoration(
+                      labelText: 'Nama Pasien',
+                      hintText: 'Contoh: Siti Aminah',
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (value) {
+                      if (value == null || value.trim().length < 2) {
+                        return 'Masukkan nama pasien minimal 2 karakter.';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _phoneCtrl,
+                    enabled: !_isSaving,
+                    keyboardType: TextInputType.phone,
+                    textInputAction: TextInputAction.done,
+                    onFieldSubmitted: (_) => _submit(),
+                    decoration: const InputDecoration(
+                      labelText: 'Nomor Telepon',
+                      hintText: 'Contoh: 081234567890',
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (value) {
+                      final digits =
+                          (value ?? '').replaceAll(RegExp(r'\D'), '');
+                      if (digits.length < 9 || digits.length > 15) {
+                        return 'Masukkan nomor telepon yang valid (9–15 digit).';
+                      }
+                      return null;
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: _isSaving ? null : () => Navigator.of(context).pop(null),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: _isSaving ? null : _submit,
+            child: _isSaving
+                ? SizedBox(
+                    height: 18,
+                    width: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: theme.colorScheme.onPrimary,
+                    ),
+                  )
+                : const Text('Terbitkan Tiket'),
           ),
         ],
       ),

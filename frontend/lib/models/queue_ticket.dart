@@ -46,6 +46,13 @@ class QueueTicket {
     return s == 'COMPLETED' || s == 'CANCELLED';
   }
 
+  bool get isSkipped => status.toUpperCase() == 'SKIPPED';
+
+  bool get isWalkIn {
+    final s = source.toUpperCase();
+    return s == 'WALKIN' || s == 'WALK_IN';
+  }
+
   factory QueueTicket.fromJson(Map<String, dynamic> json) {
     return QueueTicket(
       queueId: (json['queueId'] ?? json['id'] ?? '').toString(),
@@ -85,6 +92,26 @@ class QueueTicket {
         'patientsAhead': patientsAhead,
         'estimatedWaitMinutes': estimatedWaitMinutes,
         if (ticketToken != null) 'ticketToken': ticketToken,
+        if (bookedAt != null) 'bookedAt': bookedAt,
+        if (checkedInAt != null) 'checkedInAt': checkedInAt,
+        if (calledAt != null) 'calledAt': calledAt,
+        if (startedAt != null) 'startedAt': startedAt,
+        if (completedAt != null) 'completedAt': completedAt,
+        if (cancelledAt != null) 'cancelledAt': cancelledAt,
+      };
+
+  /// Representasi aman untuk riwayat lokal perangkat (`FR-P07`):
+  /// tidak menyimpan `ticketToken` maupun `patientPhone`.
+  Map<String, dynamic> toHistoryJson() => {
+        'queueId': queueId,
+        'scheduleId': scheduleId,
+        'doctorId': doctorId,
+        'doctorName': doctorName,
+        'queueDate': queueDate,
+        'queueNumber': queueNumber,
+        'patientName': patientName,
+        'source': source,
+        'status': status,
         if (bookedAt != null) 'bookedAt': bookedAt,
         if (checkedInAt != null) 'checkedInAt': checkedInAt,
         if (calledAt != null) 'calledAt': calledAt,

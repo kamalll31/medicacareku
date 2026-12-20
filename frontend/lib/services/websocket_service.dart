@@ -27,11 +27,13 @@ class WebSocketService {
 
   WsConnectionState _currentState = WsConnectionState.disconnected;
   int _reconnectAttempt = 0;
+  int _connectionEpoch = 0;
   bool _manualDisconnect = false;
 
   String? _ticketToken;
   String? _adminJwt;
   String? _scheduleId;
+  Future<String?> Function()? _jwtProvider;
 
   static const int _maxReconnectAttempts = 8;
 
@@ -56,21 +58,31 @@ class WebSocketService {
     String? ticketToken,
     String? adminJwt,
     String? scheduleId,
+    Future<String?> Function()? jwtProvider,
   }) async {
     _manualDisconnect = false;
     _ticketToken = ticketToken;
     _adminJwt = adminJwt;
     _scheduleId = scheduleId;
+    _jwtProvider = jwtProvider;
     _reconnectAttempt = 0;
     _reconnectTimer?.cancel();
+    _reconnectTimer = null;
 
     await _openSocket(isReconnect: false);
   }
 
-  Uri _buildUri() {
-    final base = Uri.parse(AppConfig.wsUrl);
-    final params = <String, String>{...base.queryParameters};
+  bool _isValidWsUri(Uri? uri) {
+    if (uri == null) return false;
+    final scheme = uri.scheme.toLowerCase();
+    return (scheme == 'ws' || scheme == 'wss') && uri.host.isNotEmpty;
+  }
 
+  Uri? _buildUri() {
+    final base = Uri.tryParse(AppConfig.wsUrl.trim());
+    if (!_isValidWsUri(base)) return null;
+
+    final params = <String, String>{...base!.queryParameters};
     if (_ticketToken != null && _ticketToken!.isNotEmpty) {
       params['ticket'] = _ticketToken!;
     }
@@ -84,11 +96,25 @@ class WebSocketService {
     return base.replace(queryParameters: params.isEmpty ? null : params);
   }
 
-  Future<void> _openSocket({required bool isReconnect}) async {
-    await _subscription?.cancel();
+  Future<void> _closeCurrentSocket() async {
+    final oldSub = _subscription;
+    final oldChannel = _channel;
     _subscription = null;
-    await _channel?.sink.close();
     _channel = null;
+
+    try {
+      await oldSub?.cancel();
+    } catch (_) {}
+    try {
+      await oldChannel?.sink.close().timeout(const Duration(seconds: 2));
+    } catch (_) {}
+  }
+
+  Future<void> _openSocket({required bool isReconnect}) async {
+    final epoch = ++_connectionEpoch;
+    await _closeCurrentSocket();
+
+    if (epoch != _connectionEpoch || _manualDisconnect) return;
 
     _setState(
       isReconnect
@@ -96,19 +122,51 @@ class WebSocketService {
           : WsConnectionState.connecting,
     );
 
+    if (isReconnect && _jwtProvider != null) {
+      try {
+        final refreshedJwt = await _jwtProvider!.call();
+        if (epoch != _connectionEpoch || _manualDisconnect) return;
+        if (refreshedJwt != null && refreshedJwt.isNotEmpty) {
+          _adminJwt = refreshedJwt;
+        }
+      } catch (_) {
+        // Tetap lanjut mencoba dengan state saat ini jika provider gagal sementara
+      }
+    }
+
+    final uri = _buildUri();
+    if (uri == null) {
+      _setState(WsConnectionState.disconnected);
+      return;
+    }
+
+    WebSocketChannel? channel;
     try {
-      final uri = _buildUri();
-      final channel = WebSocketChannel.connect(uri);
+      channel = WebSocketChannel.connect(uri);
       await channel.ready;
+
+      if (epoch != _connectionEpoch || _manualDisconnect) {
+        try {
+          await channel.sink.close().timeout(const Duration(seconds: 2));
+        } catch (_) {}
+        return;
+      }
 
       _channel = channel;
       _reconnectAttempt = 0;
       _setState(WsConnectionState.connected);
 
       _subscription = channel.stream.listen(
-        _handleMessage,
-        onError: (_) => _scheduleReconnect(),
+        (raw) {
+          if (epoch != _connectionEpoch) return;
+          _handleMessage(raw);
+        },
+        onError: (_) {
+          if (epoch != _connectionEpoch) return;
+          _scheduleReconnect();
+        },
         onDone: () {
+          if (epoch != _connectionEpoch) return;
           if (!_manualDisconnect) {
             _scheduleReconnect();
           } else {
@@ -118,6 +176,10 @@ class WebSocketService {
         cancelOnError: true,
       );
     } catch (_) {
+      try {
+        await channel?.sink.close().timeout(const Duration(seconds: 1));
+      } catch (_) {}
+      if (epoch != _connectionEpoch || _manualDisconnect) return;
       _scheduleReconnect();
     }
   }
@@ -171,25 +233,23 @@ class WebSocketService {
     _reconnectTimer?.cancel();
     _reconnectTimer = Timer(Duration(seconds: backoffSeconds), () {
       if (!_manualDisconnect) {
-        _openSocket(isReconnect: true);
+        unawaited(_openSocket(isReconnect: true));
       }
     });
   }
 
   Future<void> disconnect() async {
     _manualDisconnect = true;
+    _connectionEpoch++;
     _reconnectTimer?.cancel();
     _reconnectTimer = null;
-    await _subscription?.cancel();
-    _subscription = null;
-    await _channel?.sink.close();
-    _channel = null;
+    await _closeCurrentSocket();
     _lastSeqByQueueId.clear();
     _setState(WsConnectionState.disconnected);
   }
 
   void dispose() {
-    disconnect();
+    unawaited(disconnect());
     _eventController.close();
     _stateController.close();
   }

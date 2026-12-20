@@ -65,12 +65,40 @@ class ApiException implements Exception {
           statusCode: status,
           message: 'Gagal terhubung ke server backend. Pastikan server aktif.',
         );
-      default:
+      case DioExceptionType.cancel:
         return ApiException(
           statusCode: status,
-          message:
-              'Terjadi kesalahan komunikasi dengan server (HTTP ${status ?? '-'}).',
+          message: 'Permintaan ke server dibatalkan.',
         );
+      default:
+        switch (status) {
+          case 401:
+            return const ApiException(
+              statusCode: 401,
+              message: 'Sesi atau token akses tidak valid/kedaluwarsa (HTTP 401).',
+            );
+          case 403:
+            return const ApiException(
+              statusCode: 403,
+              message: 'Akses ditolak. Anda tidak memiliki izin untuk aksi ini (HTTP 403).',
+            );
+          case 429:
+            return const ApiException(
+              statusCode: 429,
+              message: 'Permintaan terlalu sering (HTTP 429). Coba beberapa saat lagi.',
+            );
+          case 503:
+            return const ApiException(
+              statusCode: 503,
+              message: 'Layanan sedang padat (HTTP 503). Sistem sedang mencoba ulang.',
+            );
+          default:
+            return ApiException(
+              statusCode: status,
+              message:
+                  'Terjadi kesalahan komunikasi dengan server (HTTP ${status ?? '-'}).',
+            );
+        }
     }
   }
 
