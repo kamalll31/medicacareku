@@ -1,0 +1,31 @@
+﻿{
+    "ResultsByTime": [
+        {
+            "TimePeriod": {
+                "Start": "2026-12-13",
+                "End": "2026-12-23"
+            },
+            "Total": {
+                "AmortizedCost": {
+                    "Amount": "-0.0000000004",
+                    "Unit": "USD"
+                },
+                "BlendedCost": {
+                    "Amount": "0.0000000001",
+                    "Unit": "USD"
+                },
+                "NetUnblendedCost": {
+                    "Amount": "-0.0000000004",
+                    "Unit": "USD"
+                },
+                "UnblendedCost": {
+                    "Amount": "-0.0000000004",
+                    "Unit": "USD"
+                }
+            },
+            "Groups": [],
+            "Estimated": true
+        }
+    ],
+    "DimensionValueAttributes": []
+}
